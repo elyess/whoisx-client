@@ -1,0 +1,37 @@
+# Node / TypeScript
+node_modules/
+build/
+dist/
+coverage/
+.nyc_output/
+
+# TypeScript build info
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Caches
+.cache/
+.parcel-cache/
+.vite/
+.turbo/
+scripts/.cache/
+
+# Docs output
+docs/api/
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor/system
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

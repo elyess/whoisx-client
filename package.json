@@ -1,0 +1,94 @@
+{
+  "name": "@elyess/whoisx-client",
+  "version": "0.1.0",
+  "description": "Modern TypeScript domain WHOIS/RDAP client for Node.js with strict TS config, dual ESM+CJS outputs, retries, timeouts, and a unified error model.",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write \"**/*.{ts,md,json,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,md,json,yml,yaml}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "docs": "typedoc",
+    "tlds:fetch:iana": "tsx scripts/tlds/fetchIanaTlds.ts",
+    "tlds:fetch:rdap": "tsx scripts/tlds/fetchRdapBootstrap.ts",
+    "tlds:fetch:community": "tsx scripts/tlds/fetchCommunity.ts",
+    "tlds:merge": "tsx scripts/tlds/classifyMerge.ts",
+    "tlds:codegen": "tsx scripts/tlds/codegen.ts",
+    "tlds:validate": "tsx scripts/tlds/validate.ts",
+    "tlds:all": "npm run tlds:fetch:iana && npm run tlds:fetch:rdap && npm run tlds:fetch:community && npm run tlds:merge && npm run tlds:codegen && npm run tlds:validate",
+    "audit": "npm audit --audit-level=high",
+    "depcheck": "depcheck",
+    "prepare": "husky install",
+    "prepack": "npm run build"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/elyess/whoisx-client",
+  "keywords": [
+    "whois",
+    "domain",
+    "rdap",
+    "tld",
+    "registry",
+    "lookup",
+    "typescript",
+    "node"
+  ],
+  "author": "",
+  "dependencies": {
+    "chardet": "^0.8.0",
+    "iconv-lite": "^0.6.3",
+    "punycode": "^2.3.1"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.1",
+    "@types/node": "^24.5.0",
+    "@typescript-eslint/eslint-plugin": "^8.44.0",
+    "@typescript-eslint/parser": "^8.44.0",
+    "@vitest/coverage-v8": "^2.0.4",
+    "depcheck": "^1.4.7",
+    "eslint": "^9.35.0",
+    "eslint-config-prettier": "^9.1.0",
+    "husky": "^9.1.6",
+    "lint-staged": "^15.2.10",
+    "prettier": "^3.3.3",
+    "rimraf": "^5.0.9",
+    "tsup": "^8.3.0",
+    "tsx": "^4.20.5",
+    "typedoc": "^0.25.13",
+    "typedoc-plugin-markdown": "^4.2.6",
+    "typescript": "^5.9.2",
+    "vitest": "^2.1.1"
+  },
+  "lint-staged": {
+    "*.{ts,md,json,yml,yaml}": [
+      "prettier --write"
+    ],
+    "*.ts": [
+      "eslint --fix"
+    ]
+  }
+}

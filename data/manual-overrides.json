@@ -1,0 +1,32 @@
+{
+  "ai": {
+    "whois_server": "whois.nic.ai",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Anguilla ccTLD, sometimes not in IANA responses"
+  },
+  "io": {
+    "whois_server": "whois.nic.io", 
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "British Indian Ocean Territory, popular for tech domains"
+  },
+  "ly": {
+    "whois_server": "whois.nic.ly",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Libya ccTLD, sometimes has connection issues"
+  }
+}

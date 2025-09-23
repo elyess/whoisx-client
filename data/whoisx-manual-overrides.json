@@ -1,0 +1,1092 @@
+{
+  "abbvie": {
+    "whois_server": "whois.nic.abbvie",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "AbbVie Inc. brand TLD - closed brand registry"
+  },
+  "aetna": {
+    "whois_server": "whois.nic.aetna",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Aetna brand TLD - healthcare/pharma corporate registry"
+  },
+  "amazon": {
+    "whois_server": "whois.nic.amazon",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Amazon brand TLD - corporate registry"
+  },
+  "amex": {
+    "whois_server": "whois.nic.amex",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "American Express brand TLD - financial services"
+  },
+  "android": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "app": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "al": {
+    "whois_server": "whois.ripe.net",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Albania ccTLD - uses RIPE"
+  },
+  "axa": {
+    "whois_server": "whois.nic.axa",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "AXA brand TLD - insurance/financial services"
+  },
+  "az": {
+    "whois_server": "whois.ripe.net",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Azerbaijan ccTLD - uses RIPE"
+  },
+  "ba": {
+    "whois_server": "whois.ripe.net",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Bosnia and Herzegovina ccTLD - uses RIPE"
+  },
+  "bb": {
+    "whois_server": "whois.nic.bb",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Barbados ccTLD"
+  },
+  "bd": {
+    "whois_server": "whois.nic.bd",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Bangladesh ccTLD"
+  },
+  "bet": {
+    "whois_server": "whois.nic.bet",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Generic TLD operated by registry for .bet"
+  },
+  "bio": {
+    "whois_server": "whois.nic.bio",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Generic TLD operated by registry for .bio"
+  },
+  "black": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .black"
+  },
+  "blue": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .blue"
+  },
+  "booking": {
+    "whois_server": "whois.nic.booking",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Brand TLD - corporate registry for .booking"
+  },
+  "bs": {
+    "whois_server": "whois.nic.bs",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Bahamas ccTLD"
+  },
+  "bt": {
+    "whois_server": "whois.nic.bt",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Bhutan ccTLD"
+  },
+  "cd": {
+    "whois_server": "whois.nic.cd",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Democratic Republic of Congo"
+  },
+  "cg": {
+    "whois_server": "whois.nic.cg",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Republic of Congo"
+  },
+  "chase": {
+    "whois_server": "whois.nic.chase",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Chase bank brand TLD - financial services"
+  },
+  "chrome": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "citi": {
+    "whois_server": "whois.nic.citi",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Citibank brand TLD - financial services"
+  },
+  "ck": {
+    "whois_server": "whois.nic.ck",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Cook Islands ccTLD"
+  },
+  "cw": {
+    "whois_server": "whois.nic.cw",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Curaçao ccTLD"
+  },
+  "cy": {
+    "whois_server": "whois.nic.cy",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Cyprus ccTLD"
+  },
+  "cymru": {
+    "whois_server": "whois.nic.cymru",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Welsh TLD operated by Nominet UK for Welsh language content"
+  },
+  "dell": {
+    "whois_server": "whois.nic.dell",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Dell brand TLD - corporate registry"
+  },
+  "dev": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "dj": {
+    "whois_server": "whois.nic.dj",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Djibouti ccTLD"
+  },
+  "docs": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "drive": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "eg": {
+    "whois_server": "whois.ripe.net",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Egypt ccTLD - uses RIPE database"
+  },
+  "er": {
+    "whois_server": "whois.nic.er",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Eritrea ccTLD"
+  },
+  "et": {
+    "whois_server": "whois.nic.et",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Ethiopia ccTLD"
+  },
+  "fk": {
+    "whois_server": "whois.nic.fk",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Falkland Islands ccTLD"
+  },
+  "ford": {
+    "whois_server": "whois.nic.ford",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Ford Motor Company brand TLD - corporate registry"
+  },
+  "gap": {
+    "whois_server": "whois.nic.gap",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Brand TLD - corporate registry for .gap"
+  },
+  "gb": {
+    "whois_server": "whois.nic.uk",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "United Kingdom alternative ccTLD - uses .uk infrastructure"
+  },
+  "gle": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "gmail": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "goog": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "google": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "gr": {
+    "whois_server": "whois.nic.gr",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Greece ccTLD"
+  },
+  "green": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .green"
+  },
+  "gu": {
+    "whois_server": "whois.nic.gu",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Guam ccTLD"
+  },
+  "hangout": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "hotmail": {
+    "whois_server": "whois.nic.hotmail",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "how": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "hsbc": {
+    "whois_server": "whois.nic.hsbc",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "HSBC bank brand TLD - financial services"
+  },
+  "info": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .info"
+  },
+  "jobs": {
+    "whois_server": "whois.nic.jobs",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .jobs"
+  },
+  "jo": {
+    "whois_server": "whois.nic.jo",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Jordan ccTLD"
+  },
+  "jpmorgan": {
+    "whois_server": "whois.nic.jpmorgan",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "JPMorgan Chase brand TLD - financial services"
+  },
+  "kh": {
+    "whois_server": "whois.nic.kh",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Cambodia ccTLD"
+  },
+  "km": {
+    "whois_server": "whois.nic.km",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Comoros ccTLD"
+  },
+  "kp": {
+    "whois_server": "whois.nic.kp",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "North Korea ccTLD"
+  },
+  "kw": {
+    "whois_server": "whois.nic.kw",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Kuwait ccTLD"
+  },
+  "lk": {
+    "whois_server": "whois.nic.lk",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Sri Lanka ccTLD"
+  },
+  "lotto": {
+    "whois_server": "whois.nic.lotto",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Generic TLD operated by registry for .lotto"
+  },
+  "lr": {
+    "whois_server": "whois.nic.lr",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Liberia ccTLD"
+  },
+  "map": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "marshalls": {
+    "whois_server": "whois.nic.marshalls",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Brand TLD - corporate registry for .marshalls"
+  },
+  "mc": {
+    "whois_server": "whois.ripe.net",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Monaco ccTLD - uses RIPE"
+  },
+  "meet": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "mh": {
+    "whois_server": "whois.nic.mh",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Marshall Islands ccTLD"
+  },
+  "microsoft": {
+    "whois_server": "whois.nic.microsoft",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "mobi": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .mobi"
+  },
+  "mp": {
+    "whois_server": "whois.nic.mp",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Northern Mariana Islands ccTLD"
+  },
+  "mt": {
+    "whois_server": "whois.nic.mt",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Malta ccTLD"
+  },
+  "mv": {
+    "whois_server": "whois.nic.mv",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Maldives ccTLD"
+  },
+  "na": {
+    "whois_server": "whois.nic.na",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Namibia ccTLD"
+  },
+  "ne": {
+    "whois_server": "whois.nic.ne",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Niger ccTLD"
+  },
+  "netflix": {
+    "whois_server": "whois.nic.netflix",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Netflix brand TLD - corporate registry"
+  },
+  "new": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "ni": {
+    "whois_server": "whois.nic.ni",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Nicaragua ccTLD"
+  },
+  "nike": {
+    "whois_server": "whois.nic.nike",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Nike brand TLD - corporate registry"
+  },
+  "np": {
+    "whois_server": "whois.nic.np",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Nepal ccTLD"
+  },
+  "nr": {
+    "whois_server": "whois.nic.nr",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Nauru ccTLD"
+  },
+  "office": {
+    "whois_server": "whois.nic.office",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "pa": {
+    "whois_server": "whois.nic.pa",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Panama ccTLD"
+  },
+  "page": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "pfizer": {
+    "whois_server": "whois.nic.pfizer",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Pfizer brand TLD - healthcare/pharma corporate registry"
+  },
+  "ph": {
+    "whois_server": "whois.nic.ph",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Philippines ccTLD"
+  },
+  "pink": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .pink"
+  },
+  "play": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "pn": {
+    "whois_server": "whois.nic.pn",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Pitcairn Islands ccTLD"
+  },
+  "poker": {
+    "whois_server": "whois.nic.poker",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Generic TLD operated by registry for .poker"
+  },
+  "pro": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .pro"
+  },
+  "ps": {
+    "whois_server": "whois.nic.ps",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Palestine ccTLD"
+  },
+  "py": {
+    "whois_server": "whois.nic.py",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Paraguay ccTLD"
+  },
+  "red": {
+    "whois_server": "whois.afilias.net",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Registry-specific whois server for .red"
+  },
+  "ski": {
+    "whois_server": "whois.nic.ski",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Generic TLD operated by registry for .ski"
+  },
+  "sl": {
+    "whois_server": "whois.nic.sl",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Sierra Leone ccTLD"
+  },
+  "sv": {
+    "whois_server": "whois.nic.sv",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "El Salvador ccTLD"
+  },
+  "sz": {
+    "whois_server": "whois.nic.sz",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Eswatini (Swaziland) ccTLD"
+  },
+  "target": {
+    "whois_server": "whois.nic.target",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Target Corporation brand TLD - corporate registry"
+  },
+  "tj": {
+    "whois_server": "whois.nic.tj",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Tajikistan ccTLD"
+  },
+  "tjmaxx": {
+    "whois_server": "whois.nic.tjmaxx",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Brand TLD - corporate registry for .tjmaxx"
+  },
+  "tjx": {
+    "whois_server": "whois.nic.tjx",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Brand TLD - corporate registry for .tjx"
+  },
+  "tkmaxx": {
+    "whois_server": "whois.nic.tkmaxx",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Brand TLD - corporate registry for .tkmaxx"
+  },
+  "tt": {
+    "whois_server": "whois.nic.tt",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Trinidad and Tobago ccTLD"
+  },
+  "va": {
+    "whois_server": "whois.ripe.net",
+    "port": 43,
+    "rate_limit": 2000,
+    "timeout": 15000,
+    "referrals_supported": false,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Vatican ccTLD - uses RIPE"
+  },
+  "wales": {
+    "whois_server": "whois.nic.wales",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Welsh TLD operated by Nominet UK for English content about Wales"
+  },
+  "windows": {
+    "whois_server": "whois.nic.windows",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "xbox": {
+    "whois_server": "whois.nic.xbox",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "youtube": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "zip": {
+    "whois_server": "whois.nic.google",
+    "port": 43,
+    "rate_limit": 1000,
+    "timeout": 10000,
+    "referrals_supported": true,
+    "encoding": "utf-8",
+    "source": "manual",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  }
+}
