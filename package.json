@@ -5,45 +5,48 @@
   "type": "module",
   "sideEffects": false,
   "engines": {
-    "node": ">=18"
+    "node": ">=18.17"
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
+      "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./package.json": "./package.json"
   },
-  "main": "dist/index.cjs",
-  "module": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
-    "clean": "rimraf dist",
-    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "clean": "rimraf dist *.tsbuildinfo",
+    "check": "tsc --noEmit -p tsconfig.json",
     "build": "tsup",
     "dev": "tsup --watch",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
     "format": "prettier --write \"**/*.{ts,md,json,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,md,json,yml,yaml}\"",
-    "test": "vitest run",
+    "test": "vitest run --reporter=verbose",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "docs": "typedoc",
-    "tlds:fetch:iana": "tsx scripts/tlds/fetchIanaTlds.ts",
-    "tlds:fetch:rdap": "tsx scripts/tlds/fetchRdapBootstrap.ts",
-    "tlds:fetch:community": "tsx scripts/tlds/fetchCommunity.ts",
-    "tlds:merge": "tsx scripts/tlds/classifyMerge.ts",
-    "tlds:codegen": "tsx scripts/tlds/codegen.ts",
-    "tlds:validate": "tsx scripts/tlds/validate.ts",
+    "tlds:fetch:iana": "echo \"TLD fetching not yet implemented. See docs/TLD-PIPELINE.md\"",
+    "tlds:fetch:rdap": "echo \"TLD fetching not yet implemented. See docs/TLD-PIPELINE.md\"",
+    "tlds:fetch:community": "echo \"TLD fetching not yet implemented. See docs/TLD-PIPELINE.md\"",
+    "tlds:merge": "echo \"TLD merging not yet implemented. See docs/TLD-PIPELINE.md\"",
+    "tlds:codegen": "echo \"TLD codegen not yet implemented. See docs/TLD-PIPELINE.md\"",
+    "tlds:validate": "echo \"TLD validation not yet implemented. See docs/TLD-PIPELINE.md\"",
     "tlds:all": "npm run tlds:fetch:iana && npm run tlds:fetch:rdap && npm run tlds:fetch:community && npm run tlds:merge && npm run tlds:codegen && npm run tlds:validate",
     "audit": "npm audit --audit-level=high",
     "depcheck": "depcheck",
     "prepare": "husky install",
-    "prepack": "npm run build"
+    "prepublishOnly": "npm run clean && npm run build && npm run test"
   },
   "license": "Apache-2.0",
   "repository": "https://github.com/elyess/whoisx-client",
