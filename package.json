@@ -26,6 +26,7 @@
   "scripts": {
     "clean": "rimraf dist *.tsbuildinfo",
     "check": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsup",
     "dev": "tsup --watch",
     "lint": "eslint . --ext .ts",

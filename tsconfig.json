@@ -1,5 +1,18 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["src", "test", "scripts"],
-  "exclude": ["dist", "node_modules", "scripts/.cache"]
+  "compilerOptions": {
+    // Override noEmit for dev/check mode
+    "noEmit": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts", 
+    "scripts/**/*.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules", 
+    "scripts/.cache",
+    "src/tlds/index.ts"
+  ]
 }

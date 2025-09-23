@@ -4,15 +4,31 @@
     "lib": ["ES2021"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    
+    // Strict type checking
     "strict": true,
-    "declaration": true,
-    "sourceMap": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    
+    // Module resolution and compatibility
+    "isolatedModules": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    
+    // Emit control (overridable)
+    "noEmit": true,
+    "declaration": true,
+    "sourceMap": true,
+    
+    // Other useful options
+    "skipLibCheck": true,
     "types": ["node"],
     "outDir": "dist"
   }
