@@ -40,7 +40,7 @@ export interface CodegenOptions {
 }
 
 const DEFAULT_CODEGEN_OPTIONS: Required<CodegenOptions> = {
-  outputPath: 'src/data/tld-servers.ts',
+  outputPath: 'src/tlds/index.ts',
   formatOutput: true,
   maxLineLength: 120,
   includeDebugInfo: false,

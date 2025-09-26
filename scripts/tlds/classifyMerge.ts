@@ -13,7 +13,7 @@ import * as path from 'path';
 import type { TldServer, TldService, GenerationMetadata } from '../../src/tlds/schema.js';
 import { normalizeTld, generateServiceId, stableStringify, isSameEndpoint } from '../../src/tlds/utils.js';
 
-import { convertRawEntryToCandidates } from './legacyAdapter.js';
+import { convertRawEntryToCandidates } from './sourceAdapter.js';
 import { loadAllSources, LoaderConfig, LoadResult } from './loaders.js';
 import { 
   TldServiceCandidate, 
@@ -362,7 +362,6 @@ export class TldClassifierMerger {
    */
   async writeOutputs(options: {
     mergedJsonPath?: string;
-    legacyJsonPath?: string;
     conflictReportPath?: string;
     skipValidation?: boolean;
   } = {}): Promise<void> {
@@ -403,48 +402,9 @@ export class TldClassifierMerger {
       // Ignore if file doesn't exist
     }
     await fs.writeFile(conflictLatestPath, stableStringify(conflictReport));
-    
-    // Write legacy format if requested
-    if (options.legacyJsonPath) {
-      const legacy = this.toLegacy(merged);
-      this.config.log(`📝 Writing legacy format to ${options.legacyJsonPath}...`);
-      await fs.writeFile(options.legacyJsonPath, stableStringify(legacy));
-    }
 
     this.config.log('✅ All outputs written successfully');
   }
-
-  /**
-   * Convert merged data to legacy format
-   */
-  toLegacy(merged: MergedTldDatabase): Record<string, any> {
-    const legacy: Record<string, any> = {};
-    
-    for (const [tld, record] of Object.entries(merged.tlds)) {
-      // Find best WHOIS service for legacy compatibility
-      const whoisService = record.services.find(s => s.protocol === 'whois');
-      
-      if (whoisService && typeof whoisService.selected.endpoint === 'object') {
-        const endpoint = whoisService.selected.endpoint;
-        const rawData = whoisService.selected.raw as any;
-        
-        legacy[tld] = {
-          whois_server: endpoint.host,
-          port: endpoint.port || 43,
-          rate_limit: rawData?.rate_limit || 1000,
-          timeout: rawData?.timeout || 10000,
-          referrals_supported: rawData?.referrals_supported || true,
-          encoding: rawData?.encoding || 'utf-8',
-          last_verified: whoisService.selected.lastVerified || '',
-          source: whoisService.selected.source,
-          notes: whoisService.selected.meta?.comments || '',
-        };
-      }
-    }
-    
-    return legacy;
-  }
-
   // Private helper methods
 
   private generateRunId(): string {

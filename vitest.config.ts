@@ -32,7 +32,6 @@ export default defineConfig({
         'scripts/**',
         '**/*.d.ts',
         '**/__mocks__/**',
-        'src/legacy/**',
         'src/data/**',
       ],
       thresholds: {

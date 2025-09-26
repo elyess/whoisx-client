@@ -858,7 +858,7 @@ export async function rdapHttp(
   // Use the new transport layer internally
   const transportResult = await rdapHttpTransport(query, options);
   
-  // Parse JSON from buffer (legacy behavior)
+  // Parse JSON from buffer to preserve raw payload semantics
   let json: any;
   try {
     const text = transportResult.buffer.toString('utf8');
@@ -870,7 +870,7 @@ export async function rdapHttp(
     });
   }
   
-  // Format response and extract metadata (legacy behavior)
+  // Format response and extract metadata for downstream consumers
   const raw = formatRdapRaw(json);
   const meta = extractRdapMeta(json);
   

@@ -84,7 +84,7 @@ async function lookupQuery(
 }
 
 /**
- * Extract TLD from normalized query for backward compatibility
+ * Extract TLD from normalized query helper
  */
 function extractTld(normalized: { kind: QueryKind; value: string; labels?: string[] }): string {
   if (normalized.kind === 'domain' && normalized.labels && normalized.labels.length > 0) {
@@ -178,18 +178,8 @@ export { resolveRdapUrl } from './transports/rdapHttp.js';
 export { WhoisError, isWhoisError } from './errors.js';
 
 // Export high-level modern API
-export { 
-  lookup, 
-  lookupDomain as lookupDomainV2, 
-  lookupIp as lookupIpV2, 
-  whois 
-} from './api/index.js';
-export type {
-  LookupOptions as LookupOptionsV2,
-  LookupResult as LookupResultV2,
-  RawResult,
-  TransportHop
-} from './api/index.js';
+export { lookup } from './api/index.js';
+export type { RawResult, TransportHop } from './api/index.js';
 
 // Export types for public API consumers
 export type {

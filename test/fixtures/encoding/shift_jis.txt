@@ -1,5 +1,0 @@
-Domain: example.jp
-Registrar: 日本レジストラ
-Name Server: ns1.example.jp
-Registrant: 田中太郎
-Status: 有効

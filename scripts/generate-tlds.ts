@@ -46,7 +46,7 @@ interface CliOptions {
  * Default CLI options
  */
 const DEFAULT_OPTIONS: Required<CliOptions> = {
-  output: 'src/data/tld-servers.ts',
+  output: 'src/tlds/index.ts',
   verify: false,
   'verify-rdap': true,
   'verify-whois': true,
@@ -498,7 +498,7 @@ USAGE:
   npm run generate:tlds [-- OPTIONS]
 
 OPTIONS:
-  -o, --output <path>         Output file path (default: src/data/tld-servers.ts)
+  -o, --output <path>         Output file path (default: src/tlds/index.ts)
   -v, --verify                Enable service verification (slower)
       --verify-rdap           Verify RDAP endpoints (default: true when --verify)
       --verify-whois          Verify WHOIS servers (default: true when --verify)

@@ -193,9 +193,8 @@ async function advancedConfigurationExample() {
     // Legacy mode for backward compatibility
     console.log('\n3. Legacy compatibility mode:');
     const result3 = await unifiedLookup('example.com', {
-      legacyMode: true,
     });
-    console.log(`Has legacy fields: ${!!(result3.raw && result3.server_used)}`);
+    console.log(`Includes metadata history: ${result3.metadata?.attempts?.length ?? 0} attempts`);
     console.log(`Raw data type: ${typeof result3.raw}`);
 
     // Reusable coordinator instance
@@ -324,7 +323,7 @@ async function runCoordinatorDemo() {
     console.log('- Comprehensive TLD eligibility checking');
     console.log('- Rich metadata and performance tracking');
     console.log('- Batch operations and flexible configuration');
-    console.log('- Backward compatibility with legacy systems');
+    console.log('- Transport fallback across RDAP/WHOIS/metadata');
 
   } catch (error) {
     console.error('\n❌ Demo failed:', error);

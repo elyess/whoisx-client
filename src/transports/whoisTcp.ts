@@ -2,7 +2,7 @@
  * WHOIS TCP transport layer implementation
  */
 
-import net from 'node:net';
+import * as net from 'node:net';
 import { performance } from 'node:perf_hooks';
 
 import { 

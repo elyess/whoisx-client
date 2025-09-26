@@ -1,8 +1,8 @@
 /**
- * Legacy Schema Adapter
+ * Source Schema Adapter
  * 
- * This module provides conversion functions to map legacy data formats
- * to the new TLD service candidate system.
+ * This module normalizes raw TLD data formats into the service candidate
+ * representation used by the merger pipeline.
  */
 
 import { normalizeWhoisEndpoint, normalizeRdapEndpoint } from '../../src/tlds/utils.js';
@@ -12,7 +12,7 @@ import { RawTldEntry, TldServiceCandidate, createCandidate } from './scoring.js'
 /**
  * Legacy WHOIS server configuration format
  */
-export interface LegacyWhoisServerConfig {
+export interface WhoisServerRecord {
   whois_server: string;
   port?: number;
   rate_limit?: number;
@@ -22,7 +22,7 @@ export interface LegacyWhoisServerConfig {
   last_verified?: string;
   source?: string;
   notes?: string;
-  // Additional legacy fields that might exist
+  // Additional source fields that might exist
   [key: string]: unknown;
 }
 
@@ -36,7 +36,7 @@ export interface RdapBootstrapEntry {
 }
 
 /**
- * Convert legacy WHOIS server config to TLD service candidates
+ * Convert WHOIS server records to TLD service candidates
  * 
  * @param rawData - Legacy WHOIS server configuration
  * @param entry - Raw TLD entry metadata
@@ -44,7 +44,7 @@ export interface RdapBootstrapEntry {
  * @returns Array of WHOIS service candidates
  */
 export function convertWhoisServerConfigToTldServiceCandidates(
-  rawData: LegacyWhoisServerConfig,
+  rawData: WhoisServerRecord,
   entry: RawTldEntry,
   now: Date = new Date()
 ): TldServiceCandidate[] {
@@ -71,7 +71,7 @@ export function convertWhoisServerConfigToTldServiceCandidates(
       now
     );
     
-    // Add additional metadata from legacy format
+    // Add additional metadata from source record
     if (candidate.meta) {
       candidate.meta.comments = buildLegacyComments(rawData);
     }
@@ -139,7 +139,7 @@ export function convertRdapEntriesToCandidates(
 /**
  * Convert generic raw TLD entry to service candidates
  * 
- * This is the main entry point that handles different legacy formats
+ * This is the main entry point that handles different source records
  * and routes them to the appropriate converter.
  * 
  * @param tld - TLD name
@@ -164,10 +164,10 @@ export function convertRawEntryToCandidates(
   
   const rawData = entry.raw as Record<string, unknown>;
   
-  // Check if this looks like a legacy WHOIS server config
+  // Check if this input looks like a WHOIS server config record
   if (rawData.whois_server && typeof rawData.whois_server === 'string') {
-    const legacyConfig = rawData as LegacyWhoisServerConfig;
-    whoisCandidates.push(...convertWhoisServerConfigToTldServiceCandidates(legacyConfig, entry, now));
+    const record = rawData as WhoisServerRecord;
+    whoisCandidates.push(...convertWhoisServerConfigToTldServiceCandidates(record, entry, now));
   }
   
   // Check if this looks like RDAP bootstrap data
@@ -177,15 +177,15 @@ export function convertRawEntryToCandidates(
   }
   
   // Check for other possible formats...
-  // This is where we could add support for additional legacy formats
+  // This is where we could add support for additional source records
   
   return { whoisCandidates, rdapCandidates };
 }
 
 /**
- * Determine verification status from legacy config
+ * Determine verification status from source config
  */
-function determineVerificationStatus(config: LegacyWhoisServerConfig): boolean | undefined {
+function determineVerificationStatus(config: WhoisServerRecord): boolean | undefined {
   // If there's a last_verified date, consider it verified
   if (config.last_verified) {
     return true;
@@ -206,9 +206,9 @@ function determineVerificationStatus(config: LegacyWhoisServerConfig): boolean |
 }
 
 /**
- * Build comments from legacy config fields
+ * Build comments from source config fields
  */
-function buildLegacyComments(config: LegacyWhoisServerConfig): string | undefined {
+function buildLegacyComments(config: WhoisServerRecord): string | undefined {
   const parts: string[] = [];
   
   if (config.notes) {
@@ -235,11 +235,11 @@ function buildLegacyComments(config: LegacyWhoisServerConfig): string | undefine
 }
 
 /**
- * Estimate whether a legacy source supports thin/thick WHOIS
+ * Estimate whether a source is likely to support thin/thick WHOIS
  * 
  * This is a heuristic based on known server behavior.
  */
-export function estimateWhoisThickness(config: LegacyWhoisServerConfig): 'thin' | 'thick' | 'unknown' {
+export function estimateWhoisThickness(config: WhoisServerRecord): 'thin' | 'thick' | 'unknown' {
   const server = config.whois_server?.toLowerCase() || '';
   
   // Known thin servers
@@ -272,12 +272,12 @@ export function estimateWhoisThickness(config: LegacyWhoisServerConfig): 'thin' 
 }
 
 /**
- * Extract additional metadata from legacy config
+ * Extract additional metadata from source config
  */
-export function extractLegacyMetadata(config: LegacyWhoisServerConfig): Record<string, unknown> {
+export function extractLegacyMetadata(config: WhoisServerRecord): Record<string, unknown> {
   const metadata: Record<string, unknown> = {};
   
-  // Preserve important legacy fields
+  // Preserve important source fields
   if (config.rate_limit !== undefined) {
     metadata.rateLimitMs = config.rate_limit;
   }

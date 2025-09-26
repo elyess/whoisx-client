@@ -2,8 +2,7 @@
  * Coordinator Integration Module
  * 
  * Provides a unified interface that integrates the new coordinator system
- * with the existing codebase, maintaining backward compatibility while
- * adding new RDAP-first capabilities.
+ * with the rest of the codebase while adding new RDAP-first capabilities.
  */
 
 import { Coordinator, lookup as coordinatorLookup, createCoordinator } from './index.js';
@@ -41,12 +40,10 @@ export interface UnifiedLookupOptions {
   /** Collect detailed metadata about the lookup process (default: true) */
   collectMetadata?: boolean;
   
-  /** Legacy compatibility mode - returns data in original format (default: false) */
-  legacyMode?: boolean;
 }
 
 /**
- * Unified lookup result that works with both new and legacy systems
+ * Unified lookup result produced by the coordinator
  */
 export interface UnifiedLookupResult {
   /** Whether the lookup was successful */
@@ -90,25 +87,7 @@ export interface UnifiedLookupResult {
     eligibility?: any;
     coordinatorVersion: string;
   };
-  
-  // Legacy compatibility fields (when legacyMode is true)
-  /** @deprecated Use data.raw instead */
-  raw?: string;
-  
-  /** @deprecated Use server instead */
-  server_used?: string;
-  
-  /** @deprecated Use totalTime instead */
-  query_time?: number;
-  
-  /** @deprecated Use metadata.attempts instead */
-  referral_chain?: string[];
-  
-  /** @deprecated Use metadata instead */
-  encoding?: string;
-  
-  /** @deprecated Use metadata instead */
-  truncated?: boolean;
+
 }
 
 // ============================================================================
@@ -212,19 +191,6 @@ function convertCoordinatorResult(
     };
   }
 
-  // Add legacy fields if requested
-  if (options.legacyMode) {
-    unified.raw = typeof result.data === 'object' ? 
-      (result.data?.raw || JSON.stringify(result.data)) : 
-      String(result.data);
-    unified.server_used = result.server;
-    unified.query_time = result.totalTime;
-    unified.referral_chain = result.attempts
-      .filter(a => a.result.success)
-      .map(a => a.result.metadata?.endpoint || 'unknown');
-    unified.encoding = result.metadata?.transportMetadata?.detectedEncoding || 'utf-8';
-    unified.truncated = result.metadata?.transportMetadata?.truncated || false;
-  }
 
   return unified;
 }

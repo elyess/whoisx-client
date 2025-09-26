@@ -1,5 +1,0 @@
-Domain: example.ru
-Registrar: Русский Регистратор
-Name Server: ns1.example.ru
-Registrant: Иван Петров
-Status: Активный

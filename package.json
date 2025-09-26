@@ -59,7 +59,6 @@
     "tlds:fetch:community": "echo \"DEPRECATED: Use fetch:tlds:community instead\"",
     "tlds:merge": "tsx scripts/tlds/cli.ts merge",
     "tlds:merge:verbose": "tsx scripts/tlds/cli.ts merge --verbose",
-    "tlds:merge:legacy": "tsx scripts/tlds/cli.ts merge --no-legacy",
     "tlds:validate": "tsx scripts/tlds/cli.ts validate",
     "tlds:diff": "tsx scripts/tlds/cli.ts diff",
     "tlds:all": "npm run tlds:refresh && npm run generate:tlds",

@@ -107,7 +107,7 @@ export interface LookupResult {
   /** Complete metadata across all transports used */
   meta: RawResult;
 
-  // NEW FIELDS (additive, backward-compatible):
+  // Additional normalized fields:
   
   /** Normalized UTF-8 content (unified field for both WHOIS and RDAP) */
   text?: string;
@@ -303,7 +303,7 @@ async function tryRdapDomain(
     // Parse JSON with fallback recovery
     const json = parseJsonWithFallback(decoded, rdapResult.buffer, rdapResult.url);
     
-    // Format as WHOIS-like text (for backward compatibility)
+    // Format as WHOIS-like text so consumers can work with familiar output
     const raw = formatRdapRaw(json);
     const rdapMeta = extractRdapMeta(json);
     
@@ -325,13 +325,13 @@ async function tryRdapDomain(
       query: domain,
       type: 'domain',
       source: 'rdap',
-      rdap: json, // Keep for backward compatibility
+      rdap: json, // Preserve for structured consumers
       meta: {
         ...meta,
         ...rdapMeta
       },
       
-      // New fields (additive, backward-compatible):
+      // Additional normalized fields:
       text: raw, // Use formatted WHOIS-like text, not raw JSON
       encoding: decodedTextToEncodingMetadata(decoded),
       buffer: rdapResult.buffer
@@ -657,7 +657,7 @@ export async function lookupDomain(
     whoisText: whoisResult.text,
     meta,
     
-    // New fields (additive, backward-compatible):
+    // Additional normalized fields:
     text: whoisResult.text,
     encoding: decodedTextToEncodingMetadata(whoisResult.decoded),
     buffer: whoisResult.buffer
@@ -745,7 +745,7 @@ export async function lookupIp(
     whoisText: whoisResult.text,
     meta,
     
-    // New fields (additive, backward-compatible):
+    // Additional normalized fields:
     text: whoisResult.text,
     encoding: decodedTextToEncodingMetadata(whoisResult.decoded),
     buffer: whoisResult.buffer
@@ -816,74 +816,6 @@ export async function lookup(
       // Treat ASN and unknown types as domain lookups
       return lookupDomain(query, opts);
   }
-}
-
-/**
- * Legacy-compatible WHOIS lookup function returning raw UTF-8 strings.
- *
- * This function provides backward compatibility with traditional WHOIS clients
- * that expect raw string responses. It uses the same robust infrastructure
- * as the structured API but returns only the text content.
- *
- * @param query - Domain, IP address, or ASN to lookup
- * @param opts - Lookup configuration options (transport preference ignored)
- * @returns Promise resolving to raw UTF-8 WHOIS text
- *
- * @example
- * ```typescript
- * // Simple usage - returns raw string
- * const rawText = await whois('example.com');
- * console.log(typeof rawText); // 'string'
- *
- * // Parse manually like traditional WHOIS clients
- * const lines = rawText.split('\n');
- * const registrar = lines.find(line =>
- *   line.toLowerCase().includes('registrar:')
- * );
- *
- * // With timeout
- * const result = await whois('github.com', { timeoutMs: 10000 });
- * ```
- *
- * Behavior Guarantees:
- * - Always returns UTF-8 strings (never objects)
- * - Never returns RDAP JSON - always uses WHOIS protocol
- * - Follows same referral logic as structured API
- * - Throws same error types as structured API
- * - Ignores transport preference (always 'whois')
- *
- * UTF-8 guarantees:
- * - Uses same encoding detection as structured API
- * - Always returns valid UTF-8 regardless of server encoding
- * - Handles international characters and special symbols correctly
- *
- * Migration:
- * - Drop-in replacement for most existing WHOIS client libraries
- * - Same function signature as popular WHOIS packages
- * - Enhanced reliability and encoding handling
- *
- * Errors:
- * - Same error types as structured API (WhoisError, etc.)
- * - Error messages indicate raw string mode for debugging
- */
-export async function whois(
-  query: string,
-  opts: LookupOptions = {}
-): Promise<string> {
-  const detectedType = detectType(query);
-  const normalized = String(query).trim();
-
-  const meta: RawResult = {
-    query: normalized,
-    type: detectedType,
-    serverChain: [],
-    transportHistory: [],
-  };
-
-  // Always use WHOIS protocol for compatibility wrapper
-  const whoisResult = await doWhoisLookup(normalized, detectedType, opts, meta);
-
-  return whoisResult.text;
 }
 
 // Re-export error handling utilities for convenience

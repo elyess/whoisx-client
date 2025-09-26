@@ -13,7 +13,6 @@ A modern TypeScript WHOIS/RDAP client for Node.js with centralized query process
 - **🎯 Smart Query Detection**: Automatically detects domains, IPv4/IPv6 addresses, CIDRs, and ASNs
 - **🌐 RDAP-first strategy**: Attempts RDAP (structured JSON) before falling back to traditional WHOIS
 - **✅ UTF-8 response contract**: All responses are normalized to UTF-8 strings with raw output guarantee
-- **📦 Dual ESM/CJS support**: Works with both modern ESM and legacy CommonJS
 - **🌍 International domains**: Full IDN (punycode) support for internationalized domain names
 - **🔧 TypeScript-first**: Comprehensive type definitions with strict typing
 - **🎛️ Enhanced character encoding detection**: Robust detection with explicit WHOIS fallbacks
@@ -23,7 +22,7 @@ A modern TypeScript WHOIS/RDAP client for Node.js with centralized query process
 
 - **Node.js**: >= 18.17.0
 - **Runtime**: Node.js only (uses TCP sockets for WHOIS port 43)
-- **Module format**: Dual ESM/CJS with TypeScript declarations
+- **Module format**: Native ESM with TypeScript declarations
 - **TypeScript**: >= 5.0.0 (for TypeScript projects)
 - **Platform notes**: Corporate firewalls may block outbound TCP port 43
 
@@ -38,20 +37,6 @@ yarn add @elyess/whoisx-client
 
 # pnpm
 pnpm add @elyess/whoisx-client
-```
-
-### Module Format Support
-
-The package supports both ESM and CommonJS with proper TypeScript declarations:
-
-**ESM (recommended):**
-```typescript
-import { lookupDomain, lookupIp } from '@elyess/whoisx-client';
-```
-
-**CommonJS:**
-```javascript
-const { lookupDomain, lookupIp } = require('@elyess/whoisx-client');
 ```
 
 ## Quick Start
@@ -279,64 +264,6 @@ console.log(result.encoding); // Always 'utf-8'
 console.log(result.raw); // string (UTF-8 guaranteed)
 ```
 
-## Testing
-
-The project uses Vitest for testing with offline-first approach to ensure reliability.
-
-### Running Tests
-
-```bash
-# Unit tests (offline, mocked)
-npm test
-
-# Run tests once (no watch mode)
-npm run test:run
-
-# Tests with coverage
-npm run test:ci
-
-# Watch mode for development
-npm run test:watch
-```
-
-### Test Categories
-
-- **Unit tests**: Offline-first with mocked network calls
-- **TLD tests**: Specialized tests for TLD data generation and validation
-- **Integration tests**: Optional network tests (see below)
-
-### Network Testing
-
-All tests run offline by default using mocks:
-
-```bash
-# TCP socket mocking example in tests
-import { setNetScript } from '../mocks/net';
-
-setNetScript({
-  'whois.example.com:43': {
-    response: 'Domain Name: EXAMPLE.COM\n...',
-  },
-});
-
-# RDAP fetch mocking
-import { mockFetchMap } from '../mocks/rdap';
-
-mockFetchMap({
-  'https://rdap.example.com/domain/example.com': {
-    body: { objectClassName: 'domain', ldhName: 'example.com' },
-    headers: { 'content-type': 'application/rdap+json' },
-  },
-});
-```
-
-### Test Framework Details
-
-- **Framework**: Vitest
-- **Coverage**: `@vitest/coverage-v8`
-- **Mocking**: Custom network mocks for TCP sockets and fetch
-- **Fixtures**: Located in `test/fixtures/**` for stable test data
-
 ## Code Generation Workflow
 
 The library includes sophisticated TLD data generation and management:
@@ -360,9 +287,7 @@ The build process creates:
 ```
 src/tlds/index.ts           # Canonical typed TLD index (1000+ TLDs)
 dist/index.mjs             # ESM bundle
-dist/index.cjs             # CommonJS bundle  
-dist/index.d.ts            # TypeScript declarations (ESM)
-dist/index.d.cts           # TypeScript declarations (CJS)
+dist/index.d.ts            # TypeScript declarations
 ```
 
 ### Data Sources
@@ -390,13 +315,12 @@ npm run clean
 npm run build:tlds
 npm run build
 
-# 2. Ensure tests pass
-npm run test:ci
+# 2. Static analysis
 npm run typecheck
 
 # 3. Verify distribution files
 ls -la dist/
-# Should contain: index.mjs, index.cjs, index.d.ts, index.d.cts + source maps
+# Should contain: index.mjs, index.d.ts + source maps
 ```
 
 ### Publishing Workflow
@@ -405,9 +329,8 @@ ls -la dist/
 # 1. Version bump (manual)
 # Update package.json version following SemVer
 
-# 2. Build and test
+# 2. Build artifacts
 npm run clean && npm run build
-npm run test:ci
 
 # 3. Publish to npm
 npm publish --access public
@@ -421,7 +344,7 @@ git push origin main --tags
 
 The `prepublishOnly` script automatically runs:
 ```bash
-npm run clean && npm run build:tlds && npm run build && npm run test
+npm run clean && npm run build:tlds && npm run build
 ```
 
 ### Post-Publish Verification
@@ -463,27 +386,11 @@ Licensed under the Apache License, Version 2.0. See [LICENSE](./LICENSE) for the
 
 ---
 
-## Migration from Legacy API
-
-If you're migrating from the legacy `WhoisClient` class, see our [Migration Guide](./docs/MIGRATION.md):
-
-```typescript
-// Legacy (deprecated)
-import { WhoisClient } from '@elyess/whoisx-client';
-const client = new WhoisClient();
-const result = await client.query({ domain: 'example.com' });
-
-// New unified API (recommended)
-import { lookupDomain } from '@elyess/whoisx-client';
-const result = await lookupDomain('example.com');
-```
 
 ## Documentation
 
 - [API Reference](./docs/API.md) - Complete API documentation
-- [Migration Guide](./docs/MIGRATION.md) - Upgrading from legacy API
 - [Architecture](./docs/ARCHITECTURE.md) - Library design and structure
 - [WHOIS TCP Transport](./docs/transport-whoisTcp.md) - Transport layer design and implementation
 - [Character Encoding](./docs/ENCODING.md) - Encoding detection and UTF-8 conversion
 - [Development Roadmap](./docs/ROADMAP.md) - Future features and milestones
-

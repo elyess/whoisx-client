@@ -251,7 +251,7 @@ export class TldValidator {
   }
 
   /**
-   * Validate a service candidate (for legacy validation - now using schema validation)
+   * Validate a service candidate (kept for backwards reference - replaced by schema validation)
    */
   private validateCandidate(candidate: TldServiceCandidate, basePath: string): boolean {
     let isValid = true;

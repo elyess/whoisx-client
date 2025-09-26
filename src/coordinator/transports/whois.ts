@@ -13,7 +13,7 @@ import type {
   TransportResult, 
   TransportProtocol 
 } from '../types.js';
-import { detectEncoding, convertToUTF8 } from '../../utils/encoding.js';
+import { decodeToUtf8 } from '../../util/encoding.js';
 
 // ============================================================================
 // WHOIS Transport Implementation
@@ -47,9 +47,13 @@ export class WhoisTransport extends TcpTransport {
         queryTerminator: this.getQueryTerminator(endpoint),
       });
 
-      // Convert buffer to UTF-8 string using existing encoding utilities
-      const detectedEncoding = detectEncoding(result.buffer);
-      const text = convertToUTF8(result.buffer, detectedEncoding);
+      // Decode WHOIS buffer using enhanced encoding utilities for consistent UTF-8 output
+      const decoded = decodeToUtf8(result.buffer, {
+        normalization: 'whois',
+        ...(query.type === 'domain' ? { tldHint: query.normalized.split('.').pop() } : {}),
+        ...(result.remote ? { serverHint: result.remote } : {}),
+      });
+      const text = decoded.text;
       
       // Parse the response into structured format
       const parsedData = this.parseWhoisResponse(text, query.type, result);
@@ -64,7 +68,9 @@ export class WhoisTransport extends TcpTransport {
           referral: result.referral,
           truncated: result.truncated,
           attempt: result.attempt,
-          detectedEncoding,
+          detectedEncoding: decoded.detectedEncoding,
+          encodingSource: decoded.source,
+          encodingConfidence: decoded.confidence,
           remote: result.remote,
         }
       );

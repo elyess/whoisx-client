@@ -67,7 +67,7 @@ export default [
         caughtErrorsIgnorePattern: '^_'
       }],
       
-      // Allow any type in specific cases (like legacy compat)
+      // Allow any type in specific cases (e.g., generated metadata)
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unsafe-assignment': 'warn',
       '@typescript-eslint/no-unsafe-call': 'warn',
@@ -75,7 +75,7 @@ export default [
       '@typescript-eslint/no-unsafe-return': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
       
-      // Allow require imports for legacy compatibility
+      // Allow require imports for tooling scripts
       '@typescript-eslint/no-require-imports': 'warn',
       
       // Allow functions without await (stubs)
@@ -185,17 +185,6 @@ export default [
     }
   },
   
-  // Legacy compatibility files
-  {
-    files: ['src/legacy/**/*.ts'],
-    rules: {
-      // Legacy files may need deprecated APIs
-      '@typescript-eslint/no-deprecated': 'warn',
-      
-      // May need explicit any for compatibility
-      '@typescript-eslint/no-explicit-any': 'warn',
-    }
-  },
   
   // Disable rules that conflict with Prettier
   prettierConfig,

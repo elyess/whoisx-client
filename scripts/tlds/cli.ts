@@ -24,7 +24,6 @@ interface CliConfig {
   dataDir: string;
   pretty: boolean;
   dryRun: boolean;
-  noLegacy: boolean;
   strict: boolean;
   baseline?: string;
   verbose: boolean;
@@ -112,8 +111,7 @@ function parseArgs(args: string[]): CliConfig {
     dataDir: 'data',
     pretty: false,
     dryRun: false,
-    noLegacy: false,
-    strict: false,
+      strict: false,
     verbose: false,
   };
 
@@ -149,10 +147,6 @@ function parseArgs(args: string[]): CliConfig {
         
       case '--dry-run':
         config.dryRun = true;
-        break;
-        
-      case '--no-legacy':
-        config.noLegacy = true;
         break;
         
       case '--strict':
@@ -196,14 +190,12 @@ Options:
   --baseline FILE      Baseline file for diff command
   --pretty             Pretty-print JSON output
   --dry-run            Don't write files, just validate
-  --no-legacy          Skip legacy format output
   --strict             Fail fast on any errors
   --verbose, -v        Verbose progress reporting
   --help, -h           Show this help message
 
 Examples:
   tsx scripts/tlds/cli.ts merge --verbose
-  tsx scripts/tlds/cli.ts merge --output-dir dist --pretty --no-legacy
   tsx scripts/tlds/cli.ts validate --strict
   tsx scripts/tlds/cli.ts diff --baseline build/out/tlds.merged.json
 `);
@@ -276,10 +268,6 @@ async function executeMerge(config: CliConfig): Promise<void> {
       const outputs: any = {
         mergedJsonPath: path.join(config.outputDir, 'tlds.merged.json'),
       };
-      
-      if (!config.noLegacy) {
-        outputs.legacyJsonPath = path.join(config.outputDir, 'tlds.legacy.json');
-      }
 
       await merger.writeOutputs(outputs);
       progress.completeStep('Write outputs');
@@ -287,9 +275,6 @@ async function executeMerge(config: CliConfig): Promise<void> {
       console.log();
       console.log('📝 Output Files:');
       console.log(`  Merged data: ${outputs.mergedJsonPath}`);
-      if (!config.noLegacy) {
-        console.log(`  Legacy format: ${outputs.legacyJsonPath}`);
-      }
       console.log(`  Conflict report: ${config.reportDir}/tld-conflicts-latest.json`);
     } else {
       console.log();
@@ -519,7 +504,6 @@ async function main(): Promise<void> {
     console.log(`  Options: ${JSON.stringify({
       pretty: config.pretty,
       dryRun: config.dryRun,
-      noLegacy: config.noLegacy,
       strict: config.strict,
     })}`);
     console.log();
