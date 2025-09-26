@@ -1,0 +1,5 @@
+Domain: example.café
+Registrar: Example Café Ltd.
+Name Server: ns1.naïve-example.com
+Registrant: François García
+Status: Active

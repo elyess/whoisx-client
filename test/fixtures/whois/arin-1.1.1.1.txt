@@ -1,0 +1,7 @@
+NetRange:       1.1.1.0 - 1.1.1.255
+CIDR:           1.1.1.0/24
+NetName:        APNIC-LABS
+Organization:   Asia Pacific Network Information Centre (APNIC)
+RegDate:        2011-01-01
+Updated:        2023-01-01
+Ref:            https://rdap.arin.net/registry/ip/1.1.1.1

@@ -1,0 +1,496 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TLD Snapshots for Known Configurations > .com TLD Configuration > should match expected .com configuration snapshot > com-tld-configuration 1`] = `
+{
+  "defaultServiceId": "com-rdap-iana-0",
+  "services": [
+    {
+      "disabledReason": undefined,
+      "host": "https://rdap.verisign.com/com/v1/",
+      "id": "com-rdap-iana-0",
+      "port": undefined,
+      "protocol": "rdap",
+      "rdap": {
+        "baseUrl": "https://rdap.verisign.com/com/v1/",
+        "helpUrls": [],
+        "notices": [],
+        "rateLimitPolicy": "",
+        "rdapConformance": [
+          "rdap_level_0",
+        ],
+        "services": undefined,
+        "supportsSearch": false,
+        "termsOfServiceUrl": "",
+      },
+      "source": {
+        "origin": "rdap",
+        "priority": 95,
+        "reliabilityScore": 0.95,
+      },
+      "status": "unknown",
+      "timeoutMs": 8000,
+      "weight": 100,
+    },
+  ],
+  "tld": "com",
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > .dev TLD Configuration > should match expected .dev configuration snapshot > dev-tld-configuration 1`] = `
+{
+  "defaultServiceId": "dev-rdap-iana-0",
+  "services": [
+    {
+      "disabledReason": undefined,
+      "host": "https://rdap.registry.google/",
+      "id": "dev-rdap-iana-0",
+      "port": undefined,
+      "protocol": "rdap",
+      "rdap": {
+        "baseUrl": "https://rdap.registry.google/",
+        "helpUrls": [],
+        "notices": [],
+        "rateLimitPolicy": undefined,
+        "rdapConformance": [
+          "rdap_level_0",
+        ],
+        "services": undefined,
+        "supportsSearch": false,
+        "termsOfServiceUrl": undefined,
+      },
+      "source": {
+        "origin": "rdap",
+        "priority": 95,
+        "reliabilityScore": 0.95,
+      },
+      "status": "unknown",
+      "timeoutMs": 8000,
+      "weight": 100,
+    },
+  ],
+  "tld": "dev",
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > .io TLD Configuration > should match expected .io configuration snapshot > io-tld-configuration 1`] = `
+{
+  "defaultServiceId": "io-rdap-iana-0",
+  "services": [
+    {
+      "disabledReason": undefined,
+      "host": "https://rdap.identitydigital.services/rdap/",
+      "id": "io-rdap-iana-0",
+      "port": undefined,
+      "protocol": "rdap",
+      "rdap": {
+        "baseUrl": "https://rdap.identitydigital.services/rdap/",
+        "helpUrls": [],
+        "notices": [],
+        "rateLimitPolicy": undefined,
+        "rdapConformance": [
+          "rdap_level_0",
+        ],
+        "services": undefined,
+        "supportsSearch": false,
+        "termsOfServiceUrl": undefined,
+      },
+      "source": {
+        "origin": "rdap",
+        "priority": 95,
+        "reliabilityScore": 0.95,
+      },
+      "status": "unknown",
+      "timeoutMs": 8000,
+      "weight": 100,
+    },
+  ],
+  "tld": "io",
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > .net TLD Configuration > should match expected .net configuration snapshot > net-tld-configuration 1`] = `
+{
+  "defaultServiceId": "net-rdap-iana-0",
+  "services": [
+    {
+      "disabledReason": undefined,
+      "host": "https://rdap.verisign.com/com/v1/",
+      "id": "net-rdap-iana-0",
+      "port": undefined,
+      "protocol": "rdap",
+      "rdap": {
+        "baseUrl": "https://rdap.verisign.com/com/v1/",
+        "helpUrls": [],
+        "notices": [],
+        "rateLimitPolicy": "",
+        "rdapConformance": [
+          "rdap_level_0",
+        ],
+        "services": undefined,
+        "supportsSearch": false,
+        "termsOfServiceUrl": "",
+      },
+      "source": {
+        "origin": "rdap",
+        "priority": 95,
+        "reliabilityScore": 0.95,
+      },
+      "status": "unknown",
+      "timeoutMs": 8000,
+      "weight": 100,
+    },
+  ],
+  "tld": "net",
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > .org TLD Configuration > should match expected .org configuration snapshot > org-tld-configuration 1`] = `
+{
+  "defaultServiceId": "org-rdap-iana-0",
+  "services": [
+    {
+      "disabledReason": undefined,
+      "host": "https://rdap.pir.org/",
+      "id": "org-rdap-iana-0",
+      "port": undefined,
+      "protocol": "rdap",
+      "rdap": {
+        "baseUrl": "https://rdap.pir.org/",
+        "helpUrls": [],
+        "notices": [],
+        "rateLimitPolicy": undefined,
+        "rdapConformance": [
+          "rdap_level_0",
+        ],
+        "services": undefined,
+        "supportsSearch": false,
+        "termsOfServiceUrl": undefined,
+      },
+      "source": {
+        "origin": "rdap",
+        "priority": 95,
+        "reliabilityScore": 0.95,
+      },
+      "status": "unknown",
+      "timeoutMs": 8000,
+      "weight": 100,
+    },
+  ],
+  "tld": "org",
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > .uk TLD Configuration > should match expected .uk configuration snapshot > uk-tld-configuration 1`] = `
+{
+  "defaultServiceId": "uk-rdap-iana-0",
+  "services": [
+    {
+      "disabledReason": undefined,
+      "host": "https://rdap.nominet.uk/",
+      "id": "uk-rdap-iana-0",
+      "port": undefined,
+      "protocol": "rdap",
+      "rdap": {
+        "baseUrl": "https://rdap.nominet.uk/",
+        "helpUrls": [],
+        "notices": [],
+        "rateLimitPolicy": undefined,
+        "rdapConformance": [
+          "rdap_level_0",
+        ],
+        "services": undefined,
+        "supportsSearch": false,
+        "termsOfServiceUrl": undefined,
+      },
+      "source": {
+        "origin": "rdap",
+        "priority": 95,
+        "reliabilityScore": 0.95,
+      },
+      "status": "unknown",
+      "timeoutMs": 8000,
+      "weight": 100,
+    },
+  ],
+  "tld": "uk",
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > Data Consistency Verification > should have consistent default service selections > default-service-selections 1`] = `
+{
+  "com": {
+    "priority": 95,
+    "protocol": "rdap",
+    "serviceId": "com-rdap-iana-0",
+    "sourceOrigin": "rdap",
+  },
+  "dev": {
+    "priority": 95,
+    "protocol": "rdap",
+    "serviceId": "dev-rdap-iana-0",
+    "sourceOrigin": "rdap",
+  },
+  "io": {
+    "priority": 95,
+    "protocol": "rdap",
+    "serviceId": "io-rdap-iana-0",
+    "sourceOrigin": "rdap",
+  },
+  "net": {
+    "priority": 95,
+    "protocol": "rdap",
+    "serviceId": "net-rdap-iana-0",
+    "sourceOrigin": "rdap",
+  },
+  "org": {
+    "priority": 95,
+    "protocol": "rdap",
+    "serviceId": "org-rdap-iana-0",
+    "sourceOrigin": "rdap",
+  },
+  "uk": {
+    "priority": 95,
+    "protocol": "rdap",
+    "serviceId": "uk-rdap-iana-0",
+    "sourceOrigin": "rdap",
+  },
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > Data Consistency Verification > should maintain consistent retry policies > retry-policies 1`] = `
+[
+  "{"maxAttempts":3,"initialDelayMs":1000,"maxDelayMs":30000,"backoffStrategy":"exponential","jitter":true}",
+]
+`;
+
+exports[`TLD Snapshots for Known Configurations > Data Consistency Verification > should maintain consistent service ID patterns > service-id-patterns 1`] = `
+{
+  "com": [
+    "TLD-rdap-iana-0",
+  ],
+  "dev": [
+    "TLD-rdap-iana-0",
+  ],
+  "io": [
+    "TLD-rdap-iana-0",
+  ],
+  "net": [
+    "TLD-rdap-iana-0",
+  ],
+  "org": [
+    "TLD-rdap-iana-0",
+  ],
+  "uk": [
+    "TLD-rdap-iana-0",
+  ],
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > Full Dataset Structure > should maintain consistent overall structure > tld-dataset-structure 1`] = `
+{
+  "com": {
+    "hasDefaultService": true,
+    "hasRdapServices": true,
+    "hasWhoisServices": false,
+    "origins": [
+      "rdap",
+    ],
+    "protocols": [
+      "rdap",
+    ],
+    "serviceCount": 1,
+  },
+  "dev": {
+    "hasDefaultService": true,
+    "hasRdapServices": true,
+    "hasWhoisServices": false,
+    "origins": [
+      "rdap",
+    ],
+    "protocols": [
+      "rdap",
+    ],
+    "serviceCount": 1,
+  },
+  "io": {
+    "hasDefaultService": true,
+    "hasRdapServices": true,
+    "hasWhoisServices": false,
+    "origins": [
+      "rdap",
+    ],
+    "protocols": [
+      "rdap",
+    ],
+    "serviceCount": 1,
+  },
+  "net": {
+    "hasDefaultService": true,
+    "hasRdapServices": true,
+    "hasWhoisServices": false,
+    "origins": [
+      "rdap",
+    ],
+    "protocols": [
+      "rdap",
+    ],
+    "serviceCount": 1,
+  },
+  "org": {
+    "hasDefaultService": true,
+    "hasRdapServices": true,
+    "hasWhoisServices": false,
+    "origins": [
+      "rdap",
+    ],
+    "protocols": [
+      "rdap",
+    ],
+    "serviceCount": 1,
+  },
+  "uk": {
+    "hasDefaultService": true,
+    "hasRdapServices": true,
+    "hasWhoisServices": false,
+    "origins": [
+      "rdap",
+    ],
+    "protocols": [
+      "rdap",
+    ],
+    "serviceCount": 1,
+  },
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > Service Configuration Details > should maintain consistent RDAP metadata structure > rdap-metadata-structure 1`] = `
+[
+  {
+    "rdapMetadata": {
+      "baseUrl": "https://rdap.verisign.com/com/v1/",
+      "hasRateLimitPolicy": false,
+      "hasTermsOfService": false,
+      "helpUrls": [],
+      "notices": [],
+      "rdapConformance": [
+        "rdap_level_0",
+      ],
+      "supportsSearch": false,
+    },
+    "serviceId": "com-rdap-iana-0",
+    "tld": "com",
+  },
+  {
+    "rdapMetadata": {
+      "baseUrl": "https://rdap.verisign.com/com/v1/",
+      "hasRateLimitPolicy": false,
+      "hasTermsOfService": false,
+      "helpUrls": [],
+      "notices": [],
+      "rdapConformance": [
+        "rdap_level_0",
+      ],
+      "supportsSearch": false,
+    },
+    "serviceId": "net-rdap-iana-0",
+    "tld": "net",
+  },
+  {
+    "rdapMetadata": {
+      "baseUrl": "https://rdap.pir.org/",
+      "hasRateLimitPolicy": false,
+      "hasTermsOfService": false,
+      "helpUrls": [],
+      "notices": [],
+      "rdapConformance": [
+        "rdap_level_0",
+      ],
+      "supportsSearch": false,
+    },
+    "serviceId": "org-rdap-iana-0",
+    "tld": "org",
+  },
+  {
+    "rdapMetadata": {
+      "baseUrl": "https://rdap.identitydigital.services/rdap/",
+      "hasRateLimitPolicy": false,
+      "hasTermsOfService": false,
+      "helpUrls": [],
+      "notices": [],
+      "rdapConformance": [
+        "rdap_level_0",
+      ],
+      "supportsSearch": false,
+    },
+    "serviceId": "io-rdap-iana-0",
+    "tld": "io",
+  },
+  {
+    "rdapMetadata": {
+      "baseUrl": "https://rdap.registry.google/",
+      "hasRateLimitPolicy": false,
+      "hasTermsOfService": false,
+      "helpUrls": [],
+      "notices": [],
+      "rdapConformance": [
+        "rdap_level_0",
+      ],
+      "supportsSearch": false,
+    },
+    "serviceId": "dev-rdap-iana-0",
+    "tld": "dev",
+  },
+  {
+    "rdapMetadata": {
+      "baseUrl": "https://rdap.nominet.uk/",
+      "hasRateLimitPolicy": false,
+      "hasTermsOfService": false,
+      "helpUrls": [],
+      "notices": [],
+      "rdapConformance": [
+        "rdap_level_0",
+      ],
+      "supportsSearch": false,
+    },
+    "serviceId": "uk-rdap-iana-0",
+    "tld": "uk",
+  },
+]
+`;
+
+exports[`TLD Snapshots for Known Configurations > Service Configuration Details > should maintain consistent WHOIS service configuration > whois-service-configuration 1`] = `[]`;
+
+exports[`TLD Snapshots for Known Configurations > Service Prioritization Verification > should maintain consistent protocol distribution > protocol-distribution 1`] = `
+{
+  "com": {
+    "rdap": 1,
+  },
+  "dev": {
+    "rdap": 1,
+  },
+  "io": {
+    "rdap": 1,
+  },
+  "net": {
+    "rdap": 1,
+  },
+  "org": {
+    "rdap": 1,
+  },
+  "uk": {
+    "rdap": 1,
+  },
+}
+`;
+
+exports[`TLD Snapshots for Known Configurations > Service Prioritization Verification > should maintain consistent service ordering > com-service-origins 1`] = `
+[
+  "rdap",
+]
+`;
+
+exports[`TLD Snapshots for Known Configurations > Service Prioritization Verification > should maintain consistent service ordering > com-service-priorities 1`] = `
+[
+  95,
+]
+`;

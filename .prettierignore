@@ -1,0 +1,37 @@
+# Generated build artifacts
+dist/
+*.tsbuildinfo
+coverage/
+
+# Node.js
+node_modules/
+
+# Generated data folders and large datasets
+src/data/*.json
+src/tlds/index.ts
+scripts/data/
+scripts/.cache/
+data/
+
+# Husky hooks
+.husky/_/
+
+# Large JSON datasets that would slow down formatting
+**/*.generated.json
+**/*.scraped.json
+**/*.merged.json
+
+# Lock files (managed by package managers)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Editor and OS files
+.DS_Store
+.vscode/settings.json
+.idea/
+
+# Temporary files
+*.tmp
+*.temp
+*.log

@@ -1,25 +1,16 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    // Enable emit for build
+    // Enable emit for build - compatible with tsup
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": false,
     "declarationMap": true,
-    
-    // Output compatible with tsup
+
+    // Output folder - tsup will override this but helps with direct tsc builds
     "outDir": "dist",
     "rootDir": "."
   },
-  "include": [
-    "src/**/*.ts",
-    "scripts/tlds/**/*.ts"
-  ],
-  "exclude": [
-    "test/**/*.ts",
-    "scripts/build/**/*.ts",
-    "**/*.test.ts", 
-    "**/*.spec.ts",
-    "src/tlds/index.ts"
-  ]
+  "include": ["src/**/*.ts", "scripts/tlds/**/*.ts", "scripts/build/**/*.ts"],
+  "exclude": ["test/**/*.ts", "**/*.test.ts", "**/*.spec.ts", "src/tlds/index.ts"]
 }

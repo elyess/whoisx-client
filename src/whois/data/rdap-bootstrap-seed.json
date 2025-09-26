@@ -1,0 +1,87 @@
+{
+  "comment": "Static RDAP bootstrap data seed for offline resolution",
+  "version": "1.0",
+  "updated": "2025-01-09",
+  "dns": {
+    "com": [
+      "https://rdap.verisign.com/com/v1/"
+    ],
+    "net": [
+      "https://rdap.verisign.com/net/v1/"
+    ],
+    "org": [
+      "https://rdap.publicinterestregistry.org/rdap/"
+    ],
+    "info": [
+      "https://rdap.afilias.net/rdap/"
+    ],
+    "biz": [
+      "https://rdap.nic.biz/"
+    ]
+  },
+  "ipv4": {
+    "comment": "IPv4 address ranges mapped to RIR RDAP endpoints",
+    "ranges": [
+      {
+        "start": "0.0.0.0",
+        "end": "127.255.255.255",
+        "baseUrls": ["https://rdap.arin.net/registry/"],
+        "rir": "ARIN"
+      },
+      {
+        "start": "128.0.0.0", 
+        "end": "191.255.255.255",
+        "baseUrls": ["https://rdap.arin.net/registry/"],
+        "rir": "ARIN"
+      },
+      {
+        "start": "192.0.0.0",
+        "end": "223.255.255.255", 
+        "baseUrls": ["https://rdap.apnic.net/"],
+        "rir": "APNIC"
+      }
+    ]
+  },
+  "ipv6": {
+    "comment": "IPv6 address ranges mapped to RIR RDAP endpoints",
+    "ranges": [
+      {
+        "start": "2001::",
+        "end": "2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "baseUrls": ["https://rdap.arin.net/registry/"],
+        "rir": "ARIN"
+      },
+      {
+        "start": "2400::",
+        "end": "2400:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "baseUrls": ["https://rdap.apnic.net/"],
+        "rir": "APNIC"
+      }
+    ]
+  },
+  "asn": {
+    "comment": "ASN ranges mapped to RIR RDAP endpoints",
+    "ranges": [
+      {
+        "start": 1,
+        "end": 65535,
+        "baseUrls": ["https://rdap.arin.net/registry/"],
+        "rir": "ARIN"
+      },
+      {
+        "start": 131072,
+        "end": 196607,
+        "baseUrls": ["https://rdap.apnic.net/"],
+        "rir": "APNIC"
+      }
+    ]
+  },
+  "whoisServers": {
+    "comment": "RIR WHOIS servers for IP and ASN queries",
+    "ARIN": "whois.arin.net",
+    "RIPE": "whois.ripe.net", 
+    "APNIC": "whois.apnic.net",
+    "LACNIC": "whois.lacnic.net",
+    "AFRINIC": "whois.afrinic.net"
+  }
+}

@@ -4,9 +4,13 @@
     "lib": ["ES2021"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    
-    // Strict type checking
+
+    // Core strict options as specified
     "strict": true,
+    "isolatedModules": true,
+    "noEmit": true,
+
+    // Additional strict type checking
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "noImplicitReturns": true,
@@ -14,19 +18,17 @@
     "noPropertyAccessFromIndexSignature": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-    
+
     // Module resolution and compatibility
-    "isolatedModules": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    
+
     // Emit control (overridable)
-    "noEmit": true,
     "declaration": true,
     "sourceMap": true,
-    
+
     // Other useful options
     "skipLibCheck": true,
     "types": ["node"],
