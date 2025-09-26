@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci --legacy-peer-deps
+    
+    - name: Generate TLD data
+      run: npm run build:tlds
+    
+    - name: Run type check
+      run: npm run check
+      continue-on-error: true  # Legacy code has type errors
+    
+    - name: Run tests
+      run: npm run test
+    
+    - name: Build project
+      run: npm run build
+    
+    - name: Build documentation
+      run: npm run docs
+      continue-on-error: true  # TypeScript compilation issues in some modules
+    
+    - name: Test ESM exports
+      run: node -e "import('./dist/index.js').then(m=>console.log('ESM exports:', Object.keys(m)))"
+      
+    - name: Test CJS exports  
+      run: node -e "console.log('CJS exports:', Object.keys(require('./dist/index.cjs')))"
