@@ -1,0 +1,19 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/tlds/schema.ts"],
+  "out": "docs/api",
+  "cleanOutputDir": true,
+  "readme": "none",
+  "includeVersion": true,
+  "skipErrorChecking": true,
+  "treatWarningsAsErrors": false,
+  "excludeExternals": true,
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "categorizeByGroup": false,
+  "validation": {
+    "invalidLink": false,
+    "notExported": false
+  }
+}
