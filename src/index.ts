@@ -7,6 +7,7 @@
  */
 
 import { whoisQuery } from './transports/whoisTcp.js';
+import type { WhoisTcpOptions } from './transports/types.js';
 import type { LookupOptions, LookupResult } from './types/public.js';
 import { decodeToUtf8 } from './util/encoding.js';
 import { normalizeQuery, resolveServers, type QueryKind } from './whois/queryFormat.js';
@@ -23,10 +24,11 @@ async function lookupQuery(
 ): Promise<LookupResult> {
   // Normalize and classify the input using centralized helpers
   const normalized = normalizeQuery(input);
-  const servers = resolveServers(normalized, {
-    offline: opts.offline,
-    preferBootstrap: opts.preferRdap
-  });
+  const resolveOptions = {
+    ...(typeof opts.offline === 'boolean' ? { offline: opts.offline } : {}),
+    ...(typeof opts.preferRdap === 'boolean' ? { preferBootstrap: opts.preferRdap } : {}),
+  } satisfies Parameters<typeof resolveServers>[1];
+  const servers = resolveServers(normalized, resolveOptions);
   
   let lastError: Error | null = null;
   
@@ -45,13 +47,24 @@ async function lookupQuery(
   // Fallback to WHOIS if RDAP failed or not available
   if (servers.whoisHost) {
     try {
-      const result = await whoisQuery(input, {
-        signal: opts.signal,
-        connectTimeoutMs: opts.timeoutMs,
-        responseTimeoutMs: opts.timeoutMs,
+      const whoisOptions: WhoisTcpOptions = {
         retries: opts.retries ?? 2,
-        maxBytes: opts.maxResponseSize
-      });
+      };
+
+      if (opts.signal) {
+        whoisOptions.signal = opts.signal;
+      }
+
+      if (opts.timeoutMs !== undefined) {
+        whoisOptions.connectTimeoutMs = opts.timeoutMs;
+        whoisOptions.responseTimeoutMs = opts.timeoutMs;
+      }
+
+      if (opts.maxResponseSize !== undefined) {
+        whoisOptions.maxBytes = opts.maxResponseSize;
+      }
+
+      const result = await whoisQuery(input, whoisOptions);
       
       // Convert to public API format
       const { text } = decodeToUtf8(result.buffer);
@@ -88,7 +101,7 @@ async function lookupQuery(
  */
 function extractTld(normalized: { kind: QueryKind; value: string; labels?: string[] }): string {
   if (normalized.kind === 'domain' && normalized.labels && normalized.labels.length > 0) {
-    return normalized.labels[normalized.labels.length - 1];
+    return normalized.labels[normalized.labels.length - 1]!;
   }
   return normalized.kind; // Return query type for non-domains
 }

@@ -162,12 +162,11 @@ export function createTimeoutError(
 ): WhoisError {
   const code = phase === 'connect' ? 'connect_timeout' : 'response_timeout';
   const message = `${phase} timeout after ${timeoutMs}ms`;
-  
-  return new WhoisError(code, message, {
-    phase,
-    server,
-    attempt,
-  });
+  const meta: WhoisErrorMeta = { phase };
+  if (server !== undefined) meta.server = server;
+  if (attempt !== undefined) meta.attempt = attempt;
+
+  return new WhoisError(code, message, meta);
 }
 
 /**
@@ -179,13 +178,14 @@ export function createRetryExhaustedError(
   server?: string
 ): WhoisError {
   const message = `Retry exhausted after ${attempts} attempts`;
-  
-  return new WhoisError('retry_exhausted', message, {
+  const meta: WhoisErrorMeta = {
     lastError,
     attempts,
-    server,
     cause: lastError,
-  });
+  };
+  if (server !== undefined) meta.server = server;
+
+  return new WhoisError('retry_exhausted', message, meta);
 }
 
 /**
@@ -197,9 +197,9 @@ export function createMaxSizeError(
   attempt?: number
 ): WhoisError {
   const message = `Response size exceeded ${maxBytes} bytes limit`;
-  
-  return new WhoisError('max_size_exceeded', message, {
-    server,
-    attempt,
-  });
+  const meta: WhoisErrorMeta = {};
+  if (server !== undefined) meta.server = server;
+  if (attempt !== undefined) meta.attempt = attempt;
+
+  return new WhoisError('max_size_exceeded', message, meta);
 }

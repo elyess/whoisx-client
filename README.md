@@ -286,7 +286,7 @@ The build process creates:
 
 ```
 src/tlds/index.ts           # Canonical typed TLD index (1000+ TLDs)
-dist/index.mjs             # ESM bundle
+dist/index.js              # ESM bundle
 dist/index.d.ts            # TypeScript declarations
 ```
 
@@ -320,7 +320,7 @@ npm run typecheck
 
 # 3. Verify distribution files
 ls -la dist/
-# Should contain: index.mjs, index.d.ts + source maps
+# Should contain: index.js, index.d.ts + source maps
 ```
 
 ### Publishing Workflow
@@ -336,7 +336,7 @@ npm run clean && npm run build
 npm publish --access public
 
 # 4. Tag and push
-git tag v$(node -p "require('./package.json').version")
+git tag v$(npm pkg get version | tr -d '"')
 git push origin main --tags
 ```
 

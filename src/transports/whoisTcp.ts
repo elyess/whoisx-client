@@ -16,6 +16,9 @@ import { normalizeQuery, toWhoisQuery, resolveServers } from '../whois/queryForm
 import { parseReferral } from './referral.js';
 import type { WhoisTcpOptions, WhoisTcpResult } from './types.js';
 
+type ResolvedWhoisTcpOptions = Required<Omit<WhoisTcpOptions, 'maxBytes' | 'signal'>> &
+  Pick<WhoisTcpOptions, 'maxBytes' | 'signal'>;
+
 /**
  * Default configuration values
  */
@@ -82,7 +85,7 @@ function shouldRetryError(error: unknown): boolean {
 async function performTcpQuery(
   host: string,
   query: string,
-  options: Required<WhoisTcpOptions>,
+  options: ResolvedWhoisTcpOptions,
   attempt: number
 ): Promise<WhoisTcpResult> {
   const startTime = performance.now();
@@ -303,7 +306,7 @@ export async function whoisQuery(
   
   if (!servers.whoisHost) {
     throw mapToWhoisError(new Error('No WHOIS server available for this query'), {
-      code: 'no_whois_server',
+      code: 'transport_failure',
       message: `No WHOIS server found for query: ${input}`,
       server: 'unknown',
       attempt: 1
@@ -341,16 +344,22 @@ export async function whoisTcp(
   options: WhoisTcpOptions = {}
 ): Promise<WhoisTcpResult> {
   // Merge with defaults
-  const config: Required<WhoisTcpOptions> = {
+  const config: ResolvedWhoisTcpOptions = {
     port: options.port ?? DEFAULTS.port,
     connectTimeoutMs: options.connectTimeoutMs ?? DEFAULTS.connectTimeoutMs,
     responseTimeoutMs: options.responseTimeoutMs ?? DEFAULTS.responseTimeoutMs,
     retries: options.retries ?? DEFAULTS.retries,
     backoffMs: options.backoffMs ?? DEFAULTS.backoffMs,
-    maxBytes: options.maxBytes,
     queryTerminator: options.queryTerminator ?? DEFAULTS.queryTerminator,
-    signal: options.signal,
   };
+
+  if (options.maxBytes !== undefined) {
+    config.maxBytes = options.maxBytes;
+  }
+
+  if (options.signal) {
+    config.signal = options.signal;
+  }
   
   try {
     return await retryWithJitter(
@@ -360,12 +369,12 @@ export async function whoisTcp(
       {
         retries: config.retries - 1, // retryWithJitter counts additional attempts
         minDelay: config.backoffMs,
-        signal: config.signal,
         shouldRetry: (error: unknown) => shouldRetryError(error),
         onRetry: (_error: unknown, _ctx) => {
           // Optional: could add logging here in the future
           // console.debug(`WHOIS TCP retry ${ctx.attempt} for ${host}:${config.port} after ${ctx.nextDelay}ms, error:`, error);
-        }
+        },
+        ...(config.signal ? { signal: config.signal } : {}),
       }
     );
   } catch (error) {

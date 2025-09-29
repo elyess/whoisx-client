@@ -1,7 +1,7 @@
 {
   "name": "@elyess/whoisx-client",
   "version": "0.1.0",
-  "description": "Modern TypeScript domain WHOIS/RDAP client for Node.js with strict TS config, dual ESM+CJS outputs, retries, timeouts, and a unified error model.",
+  "description": "Modern TypeScript domain WHOIS/RDAP client for Node.js with strict TS config, pure ESM output, retries, timeouts, and a unified error model.",
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -10,13 +10,11 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
+  "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",

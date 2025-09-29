@@ -29,12 +29,8 @@ export default [
         fetch: 'readonly',
         AbortSignal: 'readonly',
         AbortController: 'readonly',
-        require: 'readonly',
-        __dirname: 'readonly',
-        __filename: 'readonly',
-        module: 'readonly',
-        exports: 'readonly',
         global: 'readonly',
+        'import.meta': 'readonly',
       },
       parserOptions: {
         project: './tsconfig.json',
@@ -75,8 +71,8 @@ export default [
       '@typescript-eslint/no-unsafe-return': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
       
-      // Allow require imports for tooling scripts
-      '@typescript-eslint/no-require-imports': 'warn',
+      // Disallow require usage to keep the codebase pure ESM
+      '@typescript-eslint/no-require-imports': 'error',
       
       // Allow functions without await (stubs)
       '@typescript-eslint/require-await': 'warn',
@@ -178,7 +174,7 @@ export default [
       'no-console': 'off',
       
       // Scripts may have dynamic imports
-      '@typescript-eslint/no-var-requires': 'off',
+      '@typescript-eslint/no-var-requires': 'error',
       
       // Allow any for CLI argument parsing
       '@typescript-eslint/no-explicit-any': 'warn',

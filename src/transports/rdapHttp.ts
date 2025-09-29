@@ -97,7 +97,7 @@ function queryKindToRdapObjectType(kind: string): RdapObjectType {
 /**
  * Resolve RDAP URL from query and options
  */
-function resolveRdapUrl(query: string, options: RdapHttpOptions): ResolvedUrl {
+export function resolveRdapUrl(query: string, options: RdapHttpOptions): ResolvedUrl {
   // Normalize query using centralized helper
   const normalized = normalizeQuery(query);
   const rdapPath = toRdapPath(normalized);
@@ -330,21 +330,25 @@ async function performRdapRequest(
   // Calculate timing
   const totalMs = performance.now() - startTime;
   
-  return {
+  const result: RdapHttpResult = {
     buffer,
     status: response.status,
-    url: response.url || url, // Final URL after redirects
-    redirects, // TODO: Extract redirect chain if needed
+    url: response.url || url,
+    redirects,
     headers: normalizedHeaders,
-    contentType,
-    charsetFromHeader,
-    httpVersion: undefined, // Not available in fetch API
-    remoteIp: undefined,    // Not available in fetch API
     timing: {
       startedAt: startTime,
       totalMs: Math.round(totalMs),
-    }
+    },
   };
+
+  if (contentType !== undefined) {
+    result.contentType = contentType;
+  }
+
+  result.charsetFromHeader = charsetFromHeader;
+
+  return result;
 }
 
 /**
@@ -377,7 +381,10 @@ function extractRegistrar(entities: any[] = []): { name?: string; ianaId?: strin
     ianaId = ianaIdEntry?.identifier;
   }
   
-  return { name, ianaId };
+  const result: { name?: string; ianaId?: string } = {};
+  if (name) result.name = name;
+  if (ianaId) result.ianaId = ianaId;
+  return result;
 }
 
 /**
@@ -646,100 +653,119 @@ export function formatRdapRaw(data: any): string {
 /**
  * Extract meaningful metadata from RDAP JSON
  */
-export function extractRdapMeta(data: any): Record<string, unknown> {
-  // Remove undefined values to keep metadata clean
-  const cleanValue = (value: any) => {
+export function extractRdapMeta(data: Record<string, unknown>): Record<string, unknown> {
+  const cleanValue = (value: unknown): unknown => {
     if (value === undefined || value === null) return undefined;
     if (Array.isArray(value) && value.length === 0) return undefined;
     if (typeof value === 'object' && Object.keys(value).length === 0) return undefined;
     return value;
   };
-  
+
   const meta: Record<string, unknown> = {};
-  
-  // Core properties
-  if (data.objectClassName) meta.objectClassName = data.objectClassName;
-  if (data.handle) meta.handle = data.handle;
-  if (data.ldhName) meta.ldhName = data.ldhName;
-  if (data.unicodeName) meta.unicodeName = data.unicodeName;
-  
-  // Arrays
-  const status = cleanValue(data.status);
-  if (status) meta.status = status;
-  
-  const rdapConformance = cleanValue(data.rdapConformance);
-  if (rdapConformance) meta.rdapConformance = rdapConformance;
-  
-  // Links
-  if (data.links && Array.isArray(data.links)) {
-    const links = data.links.map(({ rel, href, type }: any) => {
-      const link: any = {};
-      if (rel) link.rel = rel;
-      if (href) link.href = href;
-      if (type) link.type = type;
-      return link;
-    }).filter((link: any) => Object.keys(link).length > 0);
-    
-    if (links.length > 0) meta.links = links;
+
+  const objectClassName = data['objectClassName'];
+  if (typeof objectClassName === 'string') meta['objectClassName'] = objectClassName;
+
+  const handle = data['handle'];
+  if (typeof handle === 'string') meta['handle'] = handle;
+
+  const ldhName = data['ldhName'];
+  if (typeof ldhName === 'string') meta['ldhName'] = ldhName;
+
+  const unicodeName = data['unicodeName'];
+  if (typeof unicodeName === 'string') meta['unicodeName'] = unicodeName;
+
+  const status = cleanValue(data['status']);
+  if (status !== undefined) meta['status'] = status;
+
+  const rdapConformance = cleanValue(data['rdapConformance']);
+  if (rdapConformance !== undefined) meta['rdapConformance'] = rdapConformance;
+
+  const linksValue = data['links'];
+  if (Array.isArray(linksValue)) {
+    const links = linksValue
+      .map(entry => {
+        const linkEntry = entry as Record<string, unknown>;
+        const link: Record<string, unknown> = {};
+        if (typeof linkEntry['rel'] === 'string') link['rel'] = linkEntry['rel'];
+        if (typeof linkEntry['href'] === 'string') link['href'] = linkEntry['href'];
+        if (typeof linkEntry['type'] === 'string') link['type'] = linkEntry['type'];
+        return link;
+      })
+      .filter(link => Object.keys(link).length > 0);
+
+    if (links.length > 0) meta['links'] = links;
   }
-  
-  // Events
-  if (data.events && Array.isArray(data.events)) {
-    const events = data.events.map(({ eventAction, eventDate }: any) => {
-      const event: any = {};
-      if (eventAction) event.eventAction = eventAction;
-      if (eventDate) event.eventDate = eventDate;
-      return event;
-    }).filter((event: any) => Object.keys(event).length > 0);
-    
-    if (events.length > 0) meta.events = events;
+
+  const eventsValue = data['events'];
+  if (Array.isArray(eventsValue)) {
+    const events = eventsValue
+      .map(entry => {
+        const eventEntry = entry as Record<string, unknown>;
+        const event: Record<string, unknown> = {};
+        if (typeof eventEntry['eventAction'] === 'string') {
+          event['eventAction'] = eventEntry['eventAction'];
+        }
+        if (typeof eventEntry['eventDate'] === 'string') {
+          event['eventDate'] = eventEntry['eventDate'];
+        }
+        return event;
+      })
+      .filter(event => Object.keys(event).length > 0);
+
+    if (events.length > 0) meta['events'] = events;
   }
-  
-  // Nameservers
-  if (data.nameservers && Array.isArray(data.nameservers)) {
-    const nameservers = data.nameservers.map((ns: any) => {
-      const nameserver: any = {};
-      if (ns.ldhName) nameserver.ldhName = ns.ldhName;
-      if (ns.unicodeName) nameserver.unicodeName = ns.unicodeName;
-      if (ns.ipAddresses) nameserver.ipAddresses = ns.ipAddresses;
-      return nameserver;
-    }).filter((ns: any) => Object.keys(ns).length > 0);
-    
-    if (nameservers.length > 0) meta.nameservers = nameservers;
+
+  const nameserversValue = data['nameservers'];
+  if (Array.isArray(nameserversValue)) {
+    const nameservers = nameserversValue
+      .map(entry => {
+        const nsEntry = entry as Record<string, unknown>;
+        const nameserver: Record<string, unknown> = {};
+        if (typeof nsEntry['ldhName'] === 'string') nameserver['ldhName'] = nsEntry['ldhName'];
+        if (typeof nsEntry['unicodeName'] === 'string') nameserver['unicodeName'] = nsEntry['unicodeName'];
+        if (nsEntry['ipAddresses']) nameserver['ipAddresses'] = nsEntry['ipAddresses'];
+        return nameserver;
+      })
+      .filter(ns => Object.keys(ns).length > 0);
+
+    if (nameservers.length > 0) meta['nameservers'] = nameservers;
   }
-  
-  // SecureDNS
-  if (data.secureDNS) meta.secureDNS = data.secureDNS;
-  
-  // Entities (simplified)
-  if (data.entities && Array.isArray(data.entities)) {
-    const entities = data.entities.map((e: any) => {
-      const entity: any = {};
-      if (e.handle) entity.handle = e.handle;
-      if (e.roles) entity.roles = e.roles;
-      if (e.vcardArray) entity.vcard = e.vcardArray;
-      if (e.publicIds) entity.publicIds = e.publicIds;
-      return entity;
-    }).filter((entity: any) => Object.keys(entity).length > 0);
-    
-    if (entities.length > 0) meta.entities = entities;
+
+  const secureDns = cleanValue(data['secureDNS']);
+  if (secureDns !== undefined) meta['secureDNS'] = secureDns;
+
+  const entitiesValue = data['entities'];
+  if (Array.isArray(entitiesValue)) {
+    const entities = entitiesValue
+      .map(entry => {
+        const entityEntry = entry as Record<string, unknown>;
+        const entity: Record<string, unknown> = {};
+        if (typeof entityEntry['handle'] === 'string') entity['handle'] = entityEntry['handle'];
+        if (entityEntry['roles']) entity['roles'] = entityEntry['roles'];
+        if (entityEntry['vcardArray']) entity['vcard'] = entityEntry['vcardArray'];
+        if (entityEntry['publicIds']) entity['publicIds'] = entityEntry['publicIds'];
+        return entity;
+      })
+      .filter(entity => Object.keys(entity).length > 0);
+
+    if (entities.length > 0) meta['entities'] = entities;
   }
-  
-  // Network properties
-  const network: any = {};
-  if (data.startAddress) network.startAddress = data.startAddress;
-  if (data.endAddress) network.endAddress = data.endAddress;
-  if (data.ipVersion) network.ipVersion = data.ipVersion;
-  if (data.name) network.name = data.name;
-  if (data.type) network.type = data.type;
-  if (data.country) network.country = data.country;
-  if (data.startAutnum !== undefined) network.startAutnum = data.startAutnum;
-  if (data.endAutnum !== undefined) network.endAutnum = data.endAutnum;
-  
+
+  const network: Record<string, unknown> = {};
+  if (typeof data['startAddress'] === 'string') network['startAddress'] = data['startAddress'];
+  if (typeof data['endAddress'] === 'string') network['endAddress'] = data['endAddress'];
+  if (typeof data['ipVersion'] === 'string') network['ipVersion'] = data['ipVersion'];
+  if (typeof data['name'] === 'string') network['name'] = data['name'];
+  if (typeof data['type'] === 'string') network['type'] = data['type'];
+  if (typeof data['country'] === 'string') network['country'] = data['country'];
+  if (data['startAutnum'] !== undefined) network['startAutnum'] = data['startAutnum'];
+  if (data['endAutnum'] !== undefined) network['endAutnum'] = data['endAutnum'];
+
   if (Object.keys(network).length > 0) {
-    meta.network = network;
+    meta['network'] = network;
   }
-  
+
   return meta;
 }
 
@@ -815,7 +841,6 @@ export async function rdapHttpTransport(
       {
         retries,
         minDelay: RDAP_HTTP_DEFAULTS.baseDelayMs,
-        signal,
         shouldRetry: shouldRetryError,
         onRetry: async (error, ctx) => {
           // Use Retry-After delay if available
@@ -824,6 +849,7 @@ export async function rdapHttpTransport(
             (ctx as any).nextDelay = error.retryAfterMs;
           }
         },
+        ...(signal ? { signal } : {}),
       }
     );
     

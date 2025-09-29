@@ -155,13 +155,14 @@ export function inferKind(input: string): QueryKind {
   
   // Check for CIDR notation first (before plain IP check)
   if (cleaned.includes('/')) {
-    const [addr, mask] = cleaned.split('/');
-    const maskNum = parseInt(mask, 10);
-    
-    if (addr && !isNaN(maskNum) && maskNum >= 0) {
-      const ipVersion = isIP(addr.trim());
-      if (ipVersion === 4 && maskNum <= 32) return 'ip-cidr';
-      if (ipVersion === 6 && maskNum <= 128) return 'ip-cidr';
+    const [addr, mask] = cleaned.split('/', 2);
+    if (addr && mask) {
+      const maskNum = Number.parseInt(mask, 10);
+      if (!Number.isNaN(maskNum) && maskNum >= 0) {
+        const ipVersion = isIP(addr.trim());
+        if (ipVersion === 4 && maskNum <= 32) return 'ip-cidr';
+        if (ipVersion === 6 && maskNum <= 128) return 'ip-cidr';
+      }
     }
   }
   
@@ -423,7 +424,8 @@ function normalizeIpAddress(input: string, kind: 'ipv4' | 'ipv6'): NormalizedQue
   
   // Remove IPv6 zone ID if present
   if (kind === 'ipv6' && addr.includes('%')) {
-    addr = addr.split('%')[0];
+    const [withoutZone = addr] = addr.split('%', 1);
+    addr = withoutZone;
   }
   
   // Canonicalize IP address using ipaddr.js
@@ -450,38 +452,51 @@ function normalizeIpAddress(input: string, kind: 'ipv4' | 'ipv6'): NormalizedQue
  * Normalize IP CIDR to canonical form
  */
 function normalizeIpCidr(input: string): NormalizedQuery {
-  const [addr, mask] = input.trim().split('/');
-  const cleanAddr = addr.replace(/^\[(.*?)\]$/, '$1'); // Remove IPv6 brackets
-  const maskNum = parseInt(mask, 10);
-  
-  // Validate and normalize CIDR using ipaddr.js
+  const trimmed = input.trim();
+  const [addrPart, maskPart] = trimmed.split('/', 2);
+
+  if (!addrPart || !maskPart) {
+    return {
+      input,
+      kind: 'ip-cidr',
+      value: trimmed,
+    };
+  }
+
+  const cleanAddr = addrPart.replace(/^\[(.*?)\]$/, '$1');
+  const maskNum = Number.parseInt(maskPart, 10);
+
+  if (Number.isNaN(maskNum)) {
+    return {
+      input,
+      kind: 'ip-cidr',
+      value: `${cleanAddr}/${maskPart}`,
+    };
+  }
+
   try {
     const parsed = ipaddr.process(cleanAddr);
     const canonical = parsed.toString();
-    const value = `${canonical}/${maskNum}`;
-    
-    // Validate mask bits for IP version
     const maxMask = parsed.kind() === 'ipv4' ? 32 : 128;
+
     if (maskNum < 0 || maskNum > maxMask) {
-      // Invalid mask, return as-is for downstream validation
       return {
         input,
         kind: 'ip-cidr',
-        value: `${cleanAddr}/${maskNum}`,
+        value: `${cleanAddr}/${maskPart}`,
       };
     }
-    
+
     return {
       input,
       kind: 'ip-cidr',
-      value,
+      value: `${canonical}/${maskNum}`,
     };
   } catch {
-    // If parsing fails, return the original format
     return {
       input,
       kind: 'ip-cidr',
-      value: `${cleanAddr}/${maskNum}`,
+      value: `${cleanAddr}/${maskPart}`,
     };
   }
 }
@@ -517,11 +532,12 @@ function resolveDomainServers(
   normalized: NormalizedQuery,
   options: ResolveOptions
 ): ResolvedServers {
-  if (!normalized.labels || normalized.labels.length === 0) {
+  const labels = normalized.labels;
+  if (!labels || labels.length === 0) {
     return resolveFallbackServers();
   }
   
-  const tld = normalized.labels[normalized.labels.length - 1];
+  const tld = labels[labels.length - 1]!;
   
   // Try static mapping first (unless preferBootstrap is true)
   if (!options.preferBootstrap) {
@@ -635,14 +651,19 @@ function resolveFallbackServers(): ResolvedServers {
  */
 function getStaticDomainServers(tld: string): Omit<ResolvedServers, 'source'> {
   const tldLower = tld.toLowerCase();
-  
-  // Get WHOIS server from static data
+
   const whoisHost = tldWhoisData.mappings[tldLower];
-  
-  // Get RDAP URLs from static bootstrap data
-  const rdapBaseUrls = rdapBootstrapSeed.dns[tldLower] || [];
-  
-  return { whoisHost, rdapBaseUrls };
+  const rdapBaseUrls = rdapBootstrapSeed.dns[tldLower] ?? [];
+
+  const result: Omit<ResolvedServers, 'source'> = {
+    rdapBaseUrls,
+  };
+
+  if (typeof whoisHost === 'string' && whoisHost.length > 0) {
+    result.whoisHost = whoisHost;
+  }
+
+  return result;
 }
 
 // --- RIR (Regional Internet Registry) Helpers ---
@@ -659,9 +680,13 @@ type RIR = 'ARIN' | 'RIPE' | 'APNIC' | 'LACNIC' | 'AFRINIC';
 function determineRirForIp(ip: string): RIR | null {
   // Basic IPv4 range mapping (simplified for demonstration)
   if (isIP(ip) === 4) {
-    const octets = ip.split('.').map(n => parseInt(n, 10));
-    const firstOctet = octets[0];
-    
+    const octets = ip.split('.').map(part => Number.parseInt(part, 10));
+    const [firstOctet] = octets;
+
+    if (firstOctet === undefined || Number.isNaN(firstOctet)) {
+      return null;
+    }
+
     // Very simplified RIR assignments (real implementation would use more precise ranges)
     if (firstOctet >= 1 && firstOctet <= 126) {
       return 'ARIN'; // North America
@@ -709,7 +734,7 @@ function determineRirForAsn(asn: number): RIR | null {
 /**
  * Get WHOIS server for a given RIR
  */
-function getRirWhoisServer(rir: RIR): string | undefined {
+function getRirWhoisServer(rir: RIR): string {
   // Map RIR to common WHOIS servers  
   const whoisMap: Record<RIR, string> = {
     'ARIN': 'whois.arin.net',

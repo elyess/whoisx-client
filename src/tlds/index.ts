@@ -5,7 +5,7 @@
  * This file contains a typed TLD index optimized for developer experience
  * with literal type completions and const assertions.
  * 
- * Generated: 2025-09-25T08:56:15.805Z
+ * Generated: 2025-09-29T11:12:32.567Z
  * Total TLDs: 1071
  * With WHOIS: 1071
  * With RDAP: 0
@@ -1114,7 +1114,7 @@ export const TLD_STATS = {
     "total": 1071,
     "withRdap": 0,
     "withWhois": 1071,
-    "updatedAt": "2025-09-25T08:56:15.805Z",
+    "updatedAt": "2025-09-29T11:12:32.567Z",
     "source": "IANA + curated registries"
   } as const;
 
