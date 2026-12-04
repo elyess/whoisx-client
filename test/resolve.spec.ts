@@ -1,0 +1,150 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { normalizeQuery } from '../src/query/normalize.js';
+import {
+  clearBootstrapCache,
+  getSupportedTlds,
+  getTldInfo,
+  isSupportedTld,
+  resolveServers,
+  resolveServersAsync,
+} from '../src/query/resolve.js';
+
+describe('query/resolve', () => {
+  afterEach(() => {
+    clearBootstrapCache();
+  });
+
+  it('exposes a comprehensive static TLD registry with both WHOIS and RDAP endpoints', () => {
+    expect(getSupportedTlds().length).toBeGreaterThan(1000);
+    expect(isSupportedTld('com')).toBe(true);
+    expect(isSupportedTld('org')).toBe(true);
+    expect(isSupportedTld('unknowntldxyz')).toBe(false);
+
+    const comInfo = getTldInfo('com');
+    expect(comInfo?.whois).toBe('whois.verisign-grs.com');
+    expect(comInfo?.rdap?.[0]).toContain('rdap.verisign.com');
+  });
+
+  it('resolves domain servers statically including multi-level TLDs', () => {
+    const com = resolveServers(normalizeQuery('example.com'));
+    expect(com.source).toBe('static');
+    expect(com.whoisHost).toBe('whois.verisign-grs.com');
+    expect(com.rdapBaseUrls.length).toBeGreaterThan(0);
+
+    const euOrg = resolveServers(normalizeQuery('test.eu.org'));
+    expect(euOrg.source).toBe('static');
+    expect(euOrg.whoisHost).toBe('whois.eu.org');
+  });
+
+  it('falls back to IANA and rdap.org for unknown TLDs', () => {
+    const res = resolveServers(normalizeQuery('example.unknowntldxyz'));
+    expect(res.source).toBe('fallback');
+    expect(res.whoisHost).toBe('whois.iana.org');
+    expect(res.rdapBaseUrls).toEqual(['https://rdap.org/']);
+  });
+
+  it('resolves IPv4, IPv6, CIDR, and ASN queries accurately to their authoritative RIR', () => {
+    // ARIN (8.8.8.8, AS13335, 2606:4700::1)
+    expect(resolveServers(normalizeQuery('8.8.8.8')).whoisHost).toBe('whois.arin.net');
+    expect(resolveServers(normalizeQuery('8.8.8.0/24')).whoisHost).toBe('whois.arin.net');
+    expect(resolveServers(normalizeQuery('AS13335')).whoisHost).toBe('whois.arin.net');
+    expect(resolveServers(normalizeQuery('2606:4700::1')).whoisHost).toBe('whois.arin.net');
+
+    // APNIC (1.1.1.1, 1.1.1.0/24)
+    expect(resolveServers(normalizeQuery('1.1.1.1')).whoisHost).toBe('whois.apnic.net');
+    expect(resolveServers(normalizeQuery('1.1.1.0/24')).rdapBaseUrls).toEqual([
+      'https://rdap.apnic.net/',
+    ]);
+
+    // RIPE NCC (193.0.6.139, 2a00:1450::1)
+    expect(resolveServers(normalizeQuery('193.0.6.139')).whoisHost).toBe('whois.ripe.net');
+    expect(resolveServers(normalizeQuery('2a00:1450::1')).whoisHost).toBe('whois.ripe.net');
+
+    // AFRINIC (41.0.0.1)
+    expect(resolveServers(normalizeQuery('41.0.0.1')).whoisHost).toBe('whois.afrinic.net');
+
+    // LACNIC (200.0.0.1)
+    expect(resolveServers(normalizeQuery('200.0.0.1')).whoisHost).toBe('whois.lacnic.net');
+  });
+
+  it('uses live IANA RDAP bootstrap fallback, caches results, and filters unsafe URLs', async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          services: [
+            [
+              ['customtld'],
+              ['http://localhost:8080/', 'https://rdap.custom.example/v1'],
+            ],
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    });
+
+    const query = normalizeQuery('site.customtld');
+
+    // Offline mode skips fetch completely
+    const offlineRes = await resolveServersAsync(query, {
+      offline: true,
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(offlineRes.source).toBe('fallback');
+
+    // Online mode fetches bootstrap, strips localhost SSRF URL, normalizes trailing slash
+    const onlineRes = await resolveServersAsync(query, {
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(onlineRes.source).toBe('bootstrap');
+    expect(onlineRes.rdapBaseUrls).toEqual(['https://rdap.custom.example/v1/']);
+
+    // Second call uses in-memory cache
+    const cachedRes = await resolveServersAsync(query, {
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(cachedRes.rdapBaseUrls).toEqual(['https://rdap.custom.example/v1/']);
+  });
+
+  it('matches live bootstrap entries for IPv4, IPv6, and ASN fallback ranges', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith('asn.json')) {
+        return new Response(
+          JSON.stringify({ services: [[['64512-65534'], ['https://rdap.private-asn.example/']]] }),
+          { status: 200 },
+        );
+      }
+      if (url.endsWith('ipv4.json')) {
+        return new Response(
+          JSON.stringify({ services: [[['10.0.0.0/8'], ['https://rdap.private-v4.example/']]] }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({ services: [[['fc00::/7'], ['https://rdap.private-v6.example/']]] }),
+        { status: 200 },
+      );
+    });
+
+    const asn = await resolveServersAsync(normalizeQuery('AS64512'), {
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect(asn.source).toBe('bootstrap');
+    expect(asn.rdapBaseUrls).toEqual(['https://rdap.private-asn.example/']);
+
+    const v4 = await resolveServersAsync(normalizeQuery('10.1.2.3'), {
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect(v4.source).toBe('bootstrap');
+    expect(v4.rdapBaseUrls).toEqual(['https://rdap.private-v4.example/']);
+
+    const v6 = await resolveServersAsync(normalizeQuery('fd00::1'), {
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect(v6.source).toBe('bootstrap');
+    expect(v6.rdapBaseUrls).toEqual(['https://rdap.private-v6.example/']);
+  });
+});

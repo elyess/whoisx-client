@@ -1,0 +1,450 @@
+{
+  "abbvie": {
+    "whois": "whois.nic.abbvie",
+    "notes": "AbbVie Inc. brand TLD - closed brand registry"
+  },
+  "aetna": {
+    "whois": "whois.nic.aetna",
+    "notes": "Aetna brand TLD - healthcare/pharma corporate registry"
+  },
+  "ai": {
+    "whois": "whois.nic.ai",
+    "notes": "Anguilla ccTLD, sometimes not in IANA responses"
+  },
+  "al": {
+    "whois": "whois.ripe.net",
+    "notes": "Albania ccTLD - uses RIPE"
+  },
+  "amazon": {
+    "whois": "whois.nic.amazon",
+    "notes": "Amazon brand TLD - corporate registry"
+  },
+  "amex": {
+    "whois": "whois.nic.amex",
+    "notes": "American Express brand TLD - financial services"
+  },
+  "android": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "app": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "axa": {
+    "whois": "whois.nic.axa",
+    "notes": "AXA brand TLD - insurance/financial services"
+  },
+  "az": {
+    "whois": "whois.ripe.net",
+    "notes": "Azerbaijan ccTLD - uses RIPE"
+  },
+  "ba": {
+    "whois": "whois.ripe.net",
+    "notes": "Bosnia and Herzegovina ccTLD - uses RIPE"
+  },
+  "bb": {
+    "whois": "whois.nic.bb",
+    "notes": "Barbados ccTLD"
+  },
+  "bd": {
+    "whois": "whois.nic.bd",
+    "notes": "Bangladesh ccTLD"
+  },
+  "bet": {
+    "whois": "whois.nic.bet",
+    "notes": "Generic TLD operated by registry for .bet"
+  },
+  "bio": {
+    "whois": "whois.nic.bio",
+    "notes": "Generic TLD operated by registry for .bio"
+  },
+  "black": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .black"
+  },
+  "blue": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .blue"
+  },
+  "booking": {
+    "whois": "whois.nic.booking",
+    "notes": "Brand TLD - corporate registry for .booking"
+  },
+  "bs": {
+    "whois": "whois.nic.bs",
+    "notes": "Bahamas ccTLD"
+  },
+  "bt": {
+    "whois": "whois.nic.bt",
+    "notes": "Bhutan ccTLD"
+  },
+  "cd": {
+    "whois": "whois.nic.cd",
+    "notes": "Democratic Republic of Congo"
+  },
+  "cg": {
+    "whois": "whois.nic.cg",
+    "notes": "Republic of Congo"
+  },
+  "chase": {
+    "whois": "whois.nic.chase",
+    "notes": "Chase bank brand TLD - financial services"
+  },
+  "chrome": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "citi": {
+    "whois": "whois.nic.citi",
+    "notes": "Citibank brand TLD - financial services"
+  },
+  "ck": {
+    "whois": "whois.nic.ck",
+    "notes": "Cook Islands ccTLD"
+  },
+  "cw": {
+    "whois": "whois.nic.cw",
+    "notes": "Curaçao ccTLD"
+  },
+  "cy": {
+    "whois": "whois.nic.cy",
+    "notes": "Cyprus ccTLD"
+  },
+  "cymru": {
+    "whois": "whois.nic.cymru",
+    "notes": "Welsh TLD operated by Nominet UK for Welsh language content"
+  },
+  "dell": {
+    "whois": "whois.nic.dell",
+    "notes": "Dell brand TLD - corporate registry"
+  },
+  "dev": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "dj": {
+    "whois": "whois.nic.dj",
+    "notes": "Djibouti ccTLD"
+  },
+  "docs": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "drive": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "eg": {
+    "whois": "whois.ripe.net",
+    "notes": "Egypt ccTLD - uses RIPE database"
+  },
+  "er": {
+    "whois": "whois.nic.er",
+    "notes": "Eritrea ccTLD"
+  },
+  "et": {
+    "whois": "whois.nic.et",
+    "notes": "Ethiopia ccTLD"
+  },
+  "fk": {
+    "whois": "whois.nic.fk",
+    "notes": "Falkland Islands ccTLD"
+  },
+  "ford": {
+    "whois": "whois.nic.ford",
+    "notes": "Ford Motor Company brand TLD - corporate registry"
+  },
+  "gap": {
+    "whois": "whois.nic.gap",
+    "notes": "Brand TLD - corporate registry for .gap"
+  },
+  "gb": {
+    "whois": "whois.nic.uk",
+    "notes": "United Kingdom alternative ccTLD - uses .uk infrastructure"
+  },
+  "gle": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "gmail": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "goog": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "google": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "gr": {
+    "whois": "whois.nic.gr",
+    "notes": "Greece ccTLD"
+  },
+  "green": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .green"
+  },
+  "gu": {
+    "whois": "whois.nic.gu",
+    "notes": "Guam ccTLD"
+  },
+  "hangout": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "hotmail": {
+    "whois": "whois.nic.hotmail",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "how": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "hsbc": {
+    "whois": "whois.nic.hsbc",
+    "notes": "HSBC bank brand TLD - financial services"
+  },
+  "info": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .info"
+  },
+  "io": {
+    "whois": "whois.nic.io",
+    "notes": "British Indian Ocean Territory, popular for tech domains"
+  },
+  "jo": {
+    "whois": "whois.nic.jo",
+    "notes": "Jordan ccTLD"
+  },
+  "jobs": {
+    "whois": "whois.nic.jobs",
+    "notes": "Registry-specific whois server for .jobs"
+  },
+  "jpmorgan": {
+    "whois": "whois.nic.jpmorgan",
+    "notes": "JPMorgan Chase brand TLD - financial services"
+  },
+  "kh": {
+    "whois": "whois.nic.kh",
+    "notes": "Cambodia ccTLD"
+  },
+  "km": {
+    "whois": "whois.nic.km",
+    "notes": "Comoros ccTLD"
+  },
+  "kp": {
+    "whois": "whois.nic.kp",
+    "notes": "North Korea ccTLD"
+  },
+  "kw": {
+    "whois": "whois.nic.kw",
+    "notes": "Kuwait ccTLD"
+  },
+  "lk": {
+    "whois": "whois.nic.lk",
+    "notes": "Sri Lanka ccTLD"
+  },
+  "lotto": {
+    "whois": "whois.nic.lotto",
+    "notes": "Generic TLD operated by registry for .lotto"
+  },
+  "lr": {
+    "whois": "whois.nic.lr",
+    "notes": "Liberia ccTLD"
+  },
+  "ly": {
+    "whois": "whois.nic.ly",
+    "notes": "Libya ccTLD, sometimes has connection issues"
+  },
+  "map": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "marshalls": {
+    "whois": "whois.nic.marshalls",
+    "notes": "Brand TLD - corporate registry for .marshalls"
+  },
+  "mc": {
+    "whois": "whois.ripe.net",
+    "notes": "Monaco ccTLD - uses RIPE"
+  },
+  "meet": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "mh": {
+    "whois": "whois.nic.mh",
+    "notes": "Marshall Islands ccTLD"
+  },
+  "microsoft": {
+    "whois": "whois.nic.microsoft",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "mobi": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .mobi"
+  },
+  "mp": {
+    "whois": "whois.nic.mp",
+    "notes": "Northern Mariana Islands ccTLD"
+  },
+  "mt": {
+    "whois": "whois.nic.mt",
+    "notes": "Malta ccTLD"
+  },
+  "mv": {
+    "whois": "whois.nic.mv",
+    "notes": "Maldives ccTLD"
+  },
+  "na": {
+    "whois": "whois.nic.na",
+    "notes": "Namibia ccTLD"
+  },
+  "ne": {
+    "whois": "whois.nic.ne",
+    "notes": "Niger ccTLD"
+  },
+  "netflix": {
+    "whois": "whois.nic.netflix",
+    "notes": "Netflix brand TLD - corporate registry"
+  },
+  "new": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "ni": {
+    "whois": "whois.nic.ni",
+    "notes": "Nicaragua ccTLD"
+  },
+  "nike": {
+    "whois": "whois.nic.nike",
+    "notes": "Nike brand TLD - corporate registry"
+  },
+  "np": {
+    "whois": "whois.nic.np",
+    "notes": "Nepal ccTLD"
+  },
+  "nr": {
+    "whois": "whois.nic.nr",
+    "notes": "Nauru ccTLD"
+  },
+  "office": {
+    "whois": "whois.nic.office",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "pa": {
+    "whois": "whois.nic.pa",
+    "notes": "Panama ccTLD"
+  },
+  "page": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "pfizer": {
+    "whois": "whois.nic.pfizer",
+    "notes": "Pfizer brand TLD - healthcare/pharma corporate registry"
+  },
+  "ph": {
+    "whois": "whois.nic.ph",
+    "notes": "Philippines ccTLD"
+  },
+  "pink": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .pink"
+  },
+  "play": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "pn": {
+    "whois": "whois.nic.pn",
+    "notes": "Pitcairn Islands ccTLD"
+  },
+  "poker": {
+    "whois": "whois.nic.poker",
+    "notes": "Generic TLD operated by registry for .poker"
+  },
+  "pro": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .pro"
+  },
+  "ps": {
+    "whois": "whois.nic.ps",
+    "notes": "Palestine ccTLD"
+  },
+  "py": {
+    "whois": "whois.nic.py",
+    "notes": "Paraguay ccTLD"
+  },
+  "red": {
+    "whois": "whois.afilias.net",
+    "notes": "Registry-specific whois server for .red"
+  },
+  "ski": {
+    "whois": "whois.nic.ski",
+    "notes": "Generic TLD operated by registry for .ski"
+  },
+  "sl": {
+    "whois": "whois.nic.sl",
+    "notes": "Sierra Leone ccTLD"
+  },
+  "sv": {
+    "whois": "whois.nic.sv",
+    "notes": "El Salvador ccTLD"
+  },
+  "sz": {
+    "whois": "whois.nic.sz",
+    "notes": "Eswatini (Swaziland) ccTLD"
+  },
+  "target": {
+    "whois": "whois.nic.target",
+    "notes": "Target Corporation brand TLD - corporate registry"
+  },
+  "tj": {
+    "whois": "whois.nic.tj",
+    "notes": "Tajikistan ccTLD"
+  },
+  "tjmaxx": {
+    "whois": "whois.nic.tjmaxx",
+    "notes": "Brand TLD - corporate registry for .tjmaxx"
+  },
+  "tjx": {
+    "whois": "whois.nic.tjx",
+    "notes": "Brand TLD - corporate registry for .tjx"
+  },
+  "tkmaxx": {
+    "whois": "whois.nic.tkmaxx",
+    "notes": "Brand TLD - corporate registry for .tkmaxx"
+  },
+  "tt": {
+    "whois": "whois.nic.tt",
+    "notes": "Trinidad and Tobago ccTLD"
+  },
+  "va": {
+    "whois": "whois.ripe.net",
+    "notes": "Vatican ccTLD - uses RIPE"
+  },
+  "wales": {
+    "whois": "whois.nic.wales",
+    "notes": "Welsh TLD operated by Nominet UK for English content about Wales"
+  },
+  "windows": {
+    "whois": "whois.nic.windows",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "xbox": {
+    "whois": "whois.nic.xbox",
+    "notes": "Microsoft Corporation brand TLD - closed registry"
+  },
+  "youtube": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  },
+  "zip": {
+    "whois": "whois.nic.google",
+    "notes": "Google/Charleston Road Registry TLD - uses unified whois.nic.google"
+  }
+}

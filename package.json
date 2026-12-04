@@ -1,0 +1,87 @@
+{
+  "name": "@elyess/whoisx-client",
+  "version": "0.1.0",
+  "description": "TypeScript WHOIS and RDAP client for Node.js with RDAP-first lookups, WHOIS fallback, referral following, IDN support, and UTF-8 output.",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "clean": "rimraf dist coverage *.tsbuildinfo",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src scripts test",
+    "lint:fix": "eslint src scripts test --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{json,md,mjs,ts}\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{json,md,mjs,ts}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "tlds:update": "tsx scripts/update-tlds.ts",
+    "tlds:update:offline": "tsx scripts/update-tlds.ts --offline",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "prepublishOnly": "npm run clean && npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "license": "MIT",
+  "author": "Elyess Zouaghi",
+  "homepage": "https://elyess.github.io/whoisx-client/",
+  "bugs": {
+    "url": "https://github.com/elyess/whoisx-client/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elyess/whoisx-client.git"
+  },
+  "keywords": [
+    "whois",
+    "rdap",
+    "domain",
+    "ip",
+    "asn",
+    "tld",
+    "registry",
+    "lookup",
+    "typescript",
+    "node"
+  ],
+  "dependencies": {
+    "chardet": "^0.8.0",
+    "iconv-lite": "^0.6.3",
+    "ipaddr.js": "^2.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.35.0",
+    "@types/node": "^24.5.0",
+    "@typescript-eslint/eslint-plugin": "^8.44.0",
+    "@typescript-eslint/parser": "^8.44.0",
+    "@vitest/coverage-v8": "^2.1.1",
+    "eslint": "^9.35.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.3.3",
+    "rimraf": "^5.0.9",
+    "tsup": "^8.3.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitepress": "^1.6.3",
+    "vitest": "^2.1.1"
+  }
+}
