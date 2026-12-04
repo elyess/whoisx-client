@@ -18,7 +18,7 @@ export default defineConfig({
   head: [['meta', { name: 'theme-color', content: '#3b82f6' }]],
 
   themeConfig: {
-    siteTitle: '@elyessz/whoisx-client',
+    siteTitle: 'whoisx-client',
 
     search: {
       provider: 'local',
@@ -40,7 +40,7 @@ export default defineConfig({
         items: [
           { text: 'Versions & Changelog', link: '/versions/' },
           { text: 'Data Sources & Licenses', link: '/architecture/data-pipeline#data-sources-and-licenses' },
-          { text: 'npm ↗', link: 'https://www.npmjs.com/package/@elyessz/whoisx-client' },
+          { text: 'npm ↗', link: 'https://www.npmjs.com/package/whoisx-client' },
           { text: 'Releases ↗', link: 'https://github.com/elyess/whoisx-client/releases' },
         ],
       },
@@ -92,7 +92,7 @@ export default defineConfig({
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com/elyess/whoisx-client' },
-      { icon: 'npm', link: 'https://www.npmjs.com/package/@elyessz/whoisx-client' },
+      { icon: 'npm', link: 'https://www.npmjs.com/package/whoisx-client' },
     ],
 
     editLink: {

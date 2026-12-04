@@ -24,7 +24,7 @@ All lookup functions accept an optional `LookupOptions` object.
 Tries RDAP first. If RDAP returns 404, 5xx, times out, or there is no RDAP server for that TLD, falls back to WHOIS TCP. Every attempt is logged in `result.meta.hops`.
 
 ```ts
-import { lookup } from '@elyessz/whoisx-client';
+import { lookup } from 'whoisx-client';
 
 const res = await lookup('example.com');
 ```

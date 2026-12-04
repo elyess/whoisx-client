@@ -1,6 +1,6 @@
 # Third-Party Notices & Data Sources
 
-`@elyessz/whoisx-client` is released under the [MIT License](./LICENSE).
+`whoisx-client` is released under the [MIT License](./LICENSE).
 
 The generated tables in `src/data/tlds.ts` and `src/data/rir.ts` are compiled by [`scripts/update-tlds.ts`](./scripts/update-tlds.ts) from the sources below.
 

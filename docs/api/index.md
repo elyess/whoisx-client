@@ -11,7 +11,7 @@ function lookup(query: string, options?: LookupOptions): Promise<LookupResult>
 Auto-detects whether `query` is a domain, IPv4, IPv6, CIDR block, or ASN and runs the lookup. Throws `WhoisError` on invalid input or transport failure.
 
 ```ts
-import { lookup } from '@elyessz/whoisx-client';
+import { lookup } from 'whoisx-client';
 
 const res = await lookup('example.com', { timeoutMs: 8000 });
 ```
@@ -25,7 +25,7 @@ function lookupDomain(domain: string, options?: LookupOptions): Promise<LookupRe
 Looks up a domain name (ASCII, Unicode IDN, trailing dot, or URL). Throws `WhoisError('invalid_query')` if the input is an IP, CIDR, or ASN.
 
 ```ts
-import { lookupDomain } from '@elyessz/whoisx-client';
+import { lookupDomain } from 'whoisx-client';
 
 const res = await lookupDomain('bücher.de');
 ```
@@ -39,7 +39,7 @@ function lookupIp(ip: string, options?: LookupOptions): Promise<LookupResult>
 Looks up an IPv4 address, IPv6 address, CIDR block, or ASN against the matching RIR (ARIN, RIPE NCC, APNIC, LACNIC, or AFRINIC). Throws `WhoisError('invalid_query')` for domain names.
 
 ```ts
-import { lookupIp } from '@elyessz/whoisx-client';
+import { lookupIp } from 'whoisx-client';
 
 const res = await lookupIp('2001:db8::/32');
 ```
@@ -53,7 +53,7 @@ function lookupAsn(asn: string | number, options?: LookupOptions): Promise<Looku
 Looks up a 16-bit or 32-bit ASN. Accepts `'AS13335'`, `'as13335'`, `'13335'`, or `13335`. Throws `WhoisError('invalid_query')` for non-ASN inputs.
 
 ```ts
-import { lookupAsn } from '@elyessz/whoisx-client';
+import { lookupAsn } from 'whoisx-client';
 
 const res = await lookupAsn(13335);
 ```
@@ -70,7 +70,7 @@ function lookupMany(
 Runs lookups through a concurrency-limited worker pool (`options.concurrency`, default `3`). Returns `{ query, ok: true, result }` or `{ query, ok: false, error }` in the same order as `queries` without rejecting on single failures.
 
 ```ts
-import { lookupMany } from '@elyessz/whoisx-client';
+import { lookupMany } from 'whoisx-client';
 
 const settled = await lookupMany(['example.com', '8.8.8.8', 'AS13335'], {
   concurrency: 3,

@@ -50,4 +50,4 @@ All upstream sources pulled by `scripts/update-tlds.ts` and all runtime dependen
 
 ### License
 
-`@elyessz/whoisx-client` is licensed under the [MIT License](https://github.com/elyess/whoisx-client/blob/main/LICENSE).
+`whoisx-client` is licensed under the [MIT License](https://github.com/elyess/whoisx-client/blob/main/LICENSE).

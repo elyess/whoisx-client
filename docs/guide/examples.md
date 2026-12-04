@@ -5,7 +5,7 @@
 Unicode domains are converted to ACE punycode on the wire while keeping the Unicode form on `NormalizedQuery`:
 
 ```ts
-import { lookupDomain, normalizeQuery, toUnicodeDomain } from '@elyessz/whoisx-client';
+import { lookupDomain, normalizeQuery, toUnicodeDomain } from 'whoisx-client';
 
 const normalized = normalizeQuery('Bücher.de');
 console.log(normalized.value);   // 'xn--bcher-kva.de'
@@ -21,7 +21,7 @@ console.log(toUnicodeDomain(res.normalizedQuery)); // 'тест.рф'
 For thin registries like `.com` and `.net`, the client sends `domain <name>` to Verisign and follows `Registrar WHOIS Server:`:
 
 ```ts
-import { lookupDomain } from '@elyessz/whoisx-client';
+import { lookupDomain } from 'whoisx-client';
 
 const res = await lookupDomain('example.com', {
   transport: 'whois',
@@ -47,7 +47,7 @@ const registryOnly = await lookupDomain('example.com', {
 Bundled IANA RIR tables route directly to ARIN, RIPE NCC, APNIC, LACNIC, or AFRINIC:
 
 ```ts
-import { lookupIp, lookupAsn } from '@elyessz/whoisx-client';
+import { lookupIp, lookupAsn } from 'whoisx-client';
 
 const googleDns = await lookupIp('8.8.8.8');
 const cloudflareV6 = await lookupIp('2606:4700::1');
@@ -60,7 +60,7 @@ console.log(googleDns.raw);
 ## Cancelling with `AbortSignal`
 
 ```ts
-import { lookup, isWhoisError } from '@elyessz/whoisx-client';
+import { lookup, isWhoisError } from 'whoisx-client';
 
 const controller = new AbortController();
 setTimeout(() => controller.abort(), 3000);
@@ -79,7 +79,7 @@ try {
 Skip live IANA RDAP bootstrap fetches and rely only on the compiled TLD and RIR tables:
 
 ```ts
-import { lookup, resolveServers, normalizeQuery } from '@elyessz/whoisx-client';
+import { lookup, resolveServers, normalizeQuery } from 'whoisx-client';
 
 // Pure local lookup, no network
 const servers = resolveServers(normalizeQuery('example.eu.org'));
@@ -92,7 +92,7 @@ const res = await lookup('example.com', { offline: true });
 ## Batch lookups
 
 ```ts
-import { lookupMany } from '@elyessz/whoisx-client';
+import { lookupMany } from 'whoisx-client';
 
 const targets = ['example.com', 'example.org', '8.8.8.8', '1.1.1.1', 'AS13335'];
 
@@ -111,7 +111,7 @@ console.log(`${ok.length} succeeded, ${failed.length} failed`);
 ## Using low-level transports directly
 
 ```ts
-import { whoisTcp, decodeToUtf8, parseReferral } from '@elyessz/whoisx-client';
+import { whoisTcp, decodeToUtf8, parseReferral } from 'whoisx-client';
 
 const tcp = await whoisTcp({
   host: 'whois.denic.de',

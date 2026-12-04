@@ -1,5 +1,5 @@
 {
-  "name": "@elyessz/whoisx-client",
+  "name": "whoisx-client",
   "version": "0.1.0",
   "description": "TypeScript WHOIS and RDAP client for Node.js with RDAP-first lookups, WHOIS fallback, referral following, IDN support, and UTF-8 output.",
   "type": "module",

@@ -16,7 +16,7 @@ Connects to `options.host` (default port `43`), sends `options.query + queryTerm
 - Retries transient TCP errors (`ECONNRESET`, `ETIMEDOUT`, timeouts) up to `retries` times (default `2`) with full jitter. Never retries `aborted` or `max_size_exceeded`.
 
 ```ts
-import { whoisTcp } from '@elyessz/whoisx-client';
+import { whoisTcp } from 'whoisx-client';
 
 const res = await whoisTcp({
   host: 'whois.verisign-grs.com',

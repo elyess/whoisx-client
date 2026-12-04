@@ -1,6 +1,6 @@
 # Versions & Changelog
 
-`@elyessz/whoisx-client` uses [Semantic Versioning](https://semver.org/).
+`whoisx-client` uses [Semantic Versioning](https://semver.org/).
 
 ## Support matrix
 
