@@ -5,7 +5,7 @@ All errors thrown by the client are normalized to `WhoisError`. Each error carri
 ## Catching errors
 
 ```ts
-import { lookup, isWhoisError } from '@elyess/whoisx-client';
+import { lookup, isWhoisError } from '@elyessz/whoisx-client';
 
 try {
   const res = await lookup('example.com', { timeoutMs: 5000 });

@@ -1,8 +1,8 @@
-# @elyess/whoisx-client
+# @elyessz/whoisx-client
 
 [![CI](https://github.com/elyess/whoisx-client/actions/workflows/ci.yml/badge.svg)](https://github.com/elyess/whoisx-client/actions/workflows/ci.yml)
 [![Docs](https://github.com/elyess/whoisx-client/actions/workflows/docs.yml/badge.svg)](https://elyess.github.io/whoisx-client/)
-[![npm version](https://img.shields.io/npm/v/@elyess/whoisx-client.svg)](https://www.npmjs.com/package/@elyess/whoisx-client)
+[![npm version](https://img.shields.io/npm/v/@elyessz/whoisx-client.svg)](https://www.npmjs.com/package/@elyessz/whoisx-client)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 TypeScript WHOIS and RDAP client for Node.js. It handles server discovery, RDAP-first lookups with WHOIS TCP fallback, referral following, IDN conversion, and UTF-8 decoding.
@@ -29,13 +29,13 @@ Part of the WhoisX project alongside [whoisx-parser](https://github.com/elyess/w
 ## Install
 
 ```bash
-npm install @elyess/whoisx-client
+npm install @elyessz/whoisx-client
 ```
 
 ## Usage
 
 ```ts
-import { lookup, lookupDomain, lookupIp, lookupAsn, lookupMany } from '@elyess/whoisx-client';
+import { lookup, lookupDomain, lookupIp, lookupAsn, lookupMany } from '@elyessz/whoisx-client';
 
 // Auto-detect domain, IP, CIDR, or ASN
 const res = await lookup('example.com');
@@ -85,7 +85,7 @@ interface LookupOptions {
 Thrown errors are instances of `WhoisError` with a typed `code`:
 
 ```ts
-import { lookup, isWhoisError } from '@elyess/whoisx-client';
+import { lookup, isWhoisError } from '@elyessz/whoisx-client';
 
 try {
   await lookup('example.com', { transport: 'rdap', timeoutMs: 5000 });

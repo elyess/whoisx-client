@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: '@elyess/whoisx-client'
+  name: '@elyessz/whoisx-client'
   text: 'WHOIS & RDAP client for Node.js'
   tagline: Pure ESM TypeScript client with RDAP-first lookups, WHOIS TCP fallback, referral following, IDN support, and UTF-8 decoding.
   actions:
@@ -34,11 +34,11 @@ features:
 ## Install
 
 ```bash
-npm install @elyess/whoisx-client
+npm install @elyessz/whoisx-client
 ```
 
 ```ts
-import { lookup, lookupDomain, lookupIp, lookupAsn } from '@elyess/whoisx-client';
+import { lookup, lookupDomain, lookupIp, lookupAsn } from '@elyessz/whoisx-client';
 
 const domain = await lookup('example.com');
 const idn = await lookupDomain('bücher.de');

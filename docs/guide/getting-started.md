@@ -1,6 +1,6 @@
 # Getting Started
 
-`@elyess/whoisx-client` is a TypeScript WHOIS and RDAP client for Node.js. It takes a domain, IP, CIDR, or ASN, figures out which server to talk to, tries RDAP first, falls back to WHOIS TCP if needed, follows referrals, and hands back UTF-8 text (plus parsed RDAP JSON when RDAP answers).
+`@elyessz/whoisx-client` is a TypeScript WHOIS and RDAP client for Node.js. It takes a domain, IP, CIDR, or ASN, figures out which server to talk to, tries RDAP first, falls back to WHOIS TCP if needed, follows referrals, and hands back UTF-8 text (plus parsed RDAP JSON when RDAP answers).
 
 ## Requirements
 
@@ -17,15 +17,15 @@ WHOIS uses raw TCP sockets on port 43 (`node:net`), so this won't run in a brows
 ::: code-group
 
 ```bash [npm]
-npm install @elyess/whoisx-client
+npm install @elyessz/whoisx-client
 ```
 
 ```bash [pnpm]
-pnpm add @elyess/whoisx-client
+pnpm add @elyessz/whoisx-client
 ```
 
 ```bash [yarn]
-yarn add @elyess/whoisx-client
+yarn add @elyessz/whoisx-client
 ```
 
 :::
@@ -37,7 +37,7 @@ yarn add @elyess/whoisx-client
 `lookup()` inspects the input and routes domains, URLs, IDNs, IPv4/IPv6 addresses, CIDRs, and ASNs automatically:
 
 ```ts
-import { lookup } from '@elyess/whoisx-client';
+import { lookup } from '@elyessz/whoisx-client';
 
 const res = await lookup('EXAMPLE.COM.');
 
@@ -56,7 +56,7 @@ console.log(res.rdap);            // parsed RDAP JSON when protocol === 'rdap'
 If you want input validation up front, use `lookupDomain`, `lookupIp`, or `lookupAsn`. Passing the wrong kind throws `WhoisError` with code `invalid_query`:
 
 ```ts
-import { lookupDomain, lookupIp, lookupAsn } from '@elyess/whoisx-client';
+import { lookupDomain, lookupIp, lookupAsn } from '@elyessz/whoisx-client';
 
 const de = await lookupDomain('bücher.de');
 const fromUrl = await lookupDomain('https://www.example.org/docs');
@@ -74,7 +74,7 @@ const asnNum = await lookupAsn(13335);
 `lookupMany()` runs queries through a concurrency-limited worker pool and returns a settled entry per input, so one dead server won't blow up the rest of the list:
 
 ```ts
-import { lookupMany } from '@elyess/whoisx-client';
+import { lookupMany } from '@elyessz/whoisx-client';
 
 const results = await lookupMany(['example.com', '8.8.8.8', 'AS13335'], {
   concurrency: 3,

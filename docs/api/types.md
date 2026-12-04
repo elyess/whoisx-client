@@ -49,7 +49,7 @@ import type {
   TldEntry,
   RirId,
   RirInfo,
-} from '@elyess/whoisx-client';
+} from '@elyessz/whoisx-client';
 ```
 
 ## Core unions
