@@ -35,6 +35,10 @@ interface BootstrapCacheEntry {
 }
 
 const bootstrapCache = new Map<BootstrapKind, BootstrapCacheEntry>();
+const inFlightBootstraps = new Map<
+  BootstrapKind,
+  Promise<readonly [readonly string[], readonly string[]][] | undefined>
+>();
 
 let parsedIpv4Prefixes: Array<{ net: ipaddr.IPv4; bits: number; rir: RirId }> | undefined;
 let parsedIpv6Prefixes: Array<{ net: ipaddr.IPv6; bits: number; rir: RirId }> | undefined;
@@ -59,27 +63,41 @@ function getIpv6Prefixes(): Array<{ net: ipaddr.IPv6; bits: number; rir: RirId }
   return parsedIpv6Prefixes;
 }
 
-function isSafeRdapUrl(raw: string): string | undefined {
+export function isSafeHttpUrl(raw: string): URL | undefined {
   try {
     const parsed = new URL(raw.trim());
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return undefined;
-    const host = parsed.hostname.toLowerCase();
-    // Reject loopback/local targets if an upstream bootstrap feed is poisoned
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    // Reject loopback, link-local, private, and internal targets (SSRF protection)
     if (
+      !host ||
       host === 'localhost' ||
       host.endsWith('.local') ||
-      host.endsWith('.internal') ||
-      host === '127.0.0.1' ||
-      host === '::1' ||
-      host === '0.0.0.0'
+      host.endsWith('.internal')
     ) {
       return undefined;
     }
-    const normalized = parsed.toString();
-    return normalized.endsWith('/') ? normalized : `${normalized}/`;
+    if (ipaddr.isValid(host)) {
+      const addr = ipaddr.parse(host);
+      if (addr.kind() === 'ipv6' && (addr as ipaddr.IPv6).isIPv4MappedAddress()) {
+        if ((addr as ipaddr.IPv6).toIPv4Address().range() !== 'unicast') {
+          return undefined;
+        }
+      } else if (addr.range() !== 'unicast') {
+        return undefined;
+      }
+    }
+    return parsed;
   } catch {
     return undefined;
   }
+}
+
+function isSafeRdapUrl(raw: string): string | undefined {
+  const parsed = isSafeHttpUrl(raw);
+  if (!parsed) return undefined;
+  const normalized = parsed.toString();
+  return normalized.endsWith('/') ? normalized : `${normalized}/`;
 }
 
 function sanitizeRdapUrls(urls: readonly string[]): string[] {
@@ -110,6 +128,7 @@ export function getSupportedTlds(): readonly string[] {
 
 export function clearBootstrapCache(): void {
   bootstrapCache.clear();
+  inFlightBootstraps.clear();
 }
 
 function resolveRirForIp(ipOrCidr: string): RirInfo | undefined {
@@ -251,6 +270,29 @@ export function resolveServers(normalized: NormalizedQuery): ResolvedServers {
   };
 }
 
+function awaitWithOptionalSignal<T>(
+  promise: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T | undefined> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.resolve(undefined);
+
+  return new Promise<T | undefined>((resolve) => {
+    const onAbort = (): void => resolve(undefined);
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      () => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(undefined);
+      },
+    );
+  });
+}
+
 async function fetchIanaBootstrap(
   kind: BootstrapKind,
   options: ResolveServersOptions,
@@ -264,22 +306,31 @@ async function fetchIanaBootstrap(
   const fetchImpl = options.fetch ?? globalThis.fetch;
   if (typeof fetchImpl !== 'function') return undefined;
 
-  try {
-    const response = await fetchImpl(IANA_BOOTSTRAP_URLS[kind], {
-      headers: { Accept: 'application/json' },
-      ...(options.signal !== undefined && { signal: options.signal }),
-    });
-    if (!response.ok) return undefined;
-    const doc = (await response.json()) as RdapBootstrapDocument;
-    const services = doc.services;
-    if (!Array.isArray(services)) return undefined;
-    const typedServices = services as readonly [readonly string[], readonly string[]][];
-    const ttlMs = options.bootstrapTtlMs ?? DEFAULT_BOOTSTRAP_TTL_MS;
-    bootstrapCache.set(kind, { expiresAt: now + ttlMs, services: typedServices });
-    return typedServices;
-  } catch {
-    return undefined;
+  let pending = inFlightBootstraps.get(kind);
+  if (!pending) {
+    pending = (async () => {
+      try {
+        const response = await fetchImpl(IANA_BOOTSTRAP_URLS[kind], {
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) return undefined;
+        const doc = (await response.json()) as RdapBootstrapDocument;
+        const services = doc.services;
+        if (!Array.isArray(services)) return undefined;
+        const typedServices = services as readonly [readonly string[], readonly string[]][];
+        const ttlMs = options.bootstrapTtlMs ?? DEFAULT_BOOTSTRAP_TTL_MS;
+        bootstrapCache.set(kind, { expiresAt: Date.now() + ttlMs, services: typedServices });
+        return typedServices;
+      } catch {
+        return undefined;
+      } finally {
+        inFlightBootstraps.delete(kind);
+      }
+    })();
+    inFlightBootstraps.set(kind, pending);
   }
+
+  return awaitWithOptionalSignal(pending, options.signal);
 }
 
 function matchBootstrapServices(

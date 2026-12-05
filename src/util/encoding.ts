@@ -224,48 +224,51 @@ export function decodeToUtf8(buffer: Buffer, options: DecodeOptions = {}): Decod
     };
   }
 
-  const utf8Candidate = buffer.toString('utf8');
-  const utf8Score = scoreDecodedText(utf8Candidate);
-  const stat = detectStatistical(buffer);
-
   if (fromHeader) {
     const headerDecoded = decodeBuffer(buffer, fromHeader);
     const headerScore = scoreDecodedText(headerDecoded);
 
-    // Override a misdeclared header when chardet is >= 80% confident and scores cleaner
-    if (stat && stat.encoding !== fromHeader && stat.confidence >= 0.8) {
-      const statDecoded = decodeBuffer(buffer, stat.encoding);
-      const statScore = scoreDecodedText(statDecoded);
-      if (statScore.penalty < headerScore.penalty) {
-        return {
-          text: normalizeText(statDecoded, profile),
-          encoding: 'utf-8',
-          meta: {
-            detected: stat.encoding,
-            fromHeader,
-            source: 'detected',
-            confidence: stat.confidence,
-            hadErrors: statScore.replacements > 0,
-            wasTranscoded: stat.encoding !== 'utf-8',
-          },
-        };
+    if (headerScore.penalty > 0) {
+      // Override a misdeclared header when chardet is >= 80% confident and scores cleaner
+      const stat = detectStatistical(buffer);
+      if (stat && stat.encoding !== fromHeader && stat.confidence >= 0.8) {
+        const statDecoded = decodeBuffer(buffer, stat.encoding);
+        const statScore = scoreDecodedText(statDecoded);
+        if (statScore.penalty < headerScore.penalty) {
+          return {
+            text: normalizeText(statDecoded, profile),
+            encoding: 'utf-8',
+            meta: {
+              detected: stat.encoding,
+              fromHeader,
+              source: 'detected',
+              confidence: stat.confidence,
+              hadErrors: statScore.replacements > 0,
+              wasTranscoded: stat.encoding !== 'utf-8',
+            },
+          };
+        }
       }
-    }
 
-    // Also recover when the header claims latin1/win1252 but the body is valid UTF-8
-    if (fromHeader !== 'utf-8' && utf8Score.penalty === 0 && headerScore.mojibake > 0) {
-      return {
-        text: normalizeText(utf8Candidate, profile),
-        encoding: 'utf-8',
-        meta: {
-          detected: 'utf-8',
-          fromHeader,
-          source: 'utf8-fast',
-          confidence: 0.95,
-          hadErrors: false,
-          wasTranscoded: false,
-        },
-      };
+      // Also recover when the header claims latin1/win1252 but the body is valid UTF-8
+      if (fromHeader !== 'utf-8' && headerScore.mojibake > 0) {
+        const utf8Candidate = buffer.toString('utf8');
+        const utf8Score = scoreDecodedText(utf8Candidate);
+        if (utf8Score.penalty === 0) {
+          return {
+            text: normalizeText(utf8Candidate, profile),
+            encoding: 'utf-8',
+            meta: {
+              detected: 'utf-8',
+              fromHeader,
+              source: 'utf8-fast',
+              confidence: 0.95,
+              hadErrors: false,
+              wasTranscoded: false,
+            },
+          };
+        }
+      }
     }
 
     return {
@@ -281,6 +284,9 @@ export function decodeToUtf8(buffer: Buffer, options: DecodeOptions = {}): Decod
     };
   }
 
+  const utf8Candidate = buffer.toString('utf8');
+  const utf8Score = scoreDecodedText(utf8Candidate);
+
   if (utf8Score.penalty === 0) {
     return {
       text: normalizeText(utf8Candidate, profile),
@@ -294,6 +300,8 @@ export function decodeToUtf8(buffer: Buffer, options: DecodeOptions = {}): Decod
       },
     };
   }
+
+  const stat = detectStatistical(buffer);
 
   const candidates: Array<{ encoding: string; source: EncodingSource; confidence?: number }> = [];
   const seen = new Set<string>();

@@ -102,7 +102,7 @@ try {
 }
 ```
 
-Codes: `invalid_query`, `timeout`, `connect_timeout`, `response_timeout`, `aborted`, `referral_limit`, `transport_failure`, `rdap_unavailable`, `rdap_timeout`, `rdap_not_found`, `rate_limited`, `retry_exhausted`, `max_size_exceeded`.
+Codes: `invalid_query`, `timeout`, `connect_timeout`, `response_timeout`, `aborted`, `referral_limit`, `transport_failure`, `rdap_unavailable`, `rdap_timeout`, `rdap_not_found`, `rate_limited`, `max_size_exceeded`.
 
 ## Docs
 

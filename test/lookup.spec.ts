@@ -220,7 +220,13 @@ describe('lookup orchestrator', () => {
     await expect(lookupIp('example.com')).rejects.toSatisfy(
       (err: unknown) => isWhoisError(err) && err.code === 'invalid_query',
     );
+    await expect(lookupIp('AS13335')).rejects.toSatisfy(
+      (err: unknown) => isWhoisError(err) && err.code === 'invalid_query',
+    );
     await expect(lookupAsn('example.com')).rejects.toSatisfy(
+      (err: unknown) => isWhoisError(err) && err.code === 'invalid_query',
+    );
+    await expect(lookupDomains(['8.8.8.8'])).rejects.toSatisfy(
       (err: unknown) => isWhoisError(err) && err.code === 'invalid_query',
     );
   });
@@ -264,6 +270,69 @@ describe('lookup orchestrator', () => {
     await expect(
       lookupDomains(['a.com', 'fail.com'], { transport: 'whois', offline: true }),
     ).rejects.toSatisfy((err: unknown) => isWhoisError(err) && err.code === 'transport_failure');
+
+    // NaN concurrency falls back to default concurrency instead of returning empty holes
+    const nanBatch = await lookupMany(['a.com'], {
+      transport: 'whois',
+      concurrency: Number.NaN,
+      offline: true,
+    });
+    expect(nanBatch).toHaveLength(1);
+    expect(nanBatch[0]?.ok).toBe(true);
+  });
+
+  it('falls back to WHOIS when RDAP hangs under default timeoutMs', async () => {
+    const hangingFetch = vi.fn(
+      (_url: unknown, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            const reason: unknown = init.signal?.reason;
+            reject(reason instanceof Error ? reason : new DOMException('Aborted', 'AbortError'));
+          });
+        }),
+    );
+    tcpMock.mockResolvedValueOnce(
+      makeTcpResult('whois.verisign-grs.com', 'Domain Name: EXAMPLE.COM\nStatus: ok\n'),
+    );
+
+    const res = await lookupDomain('example.com', {
+      offline: true,
+      timeoutMs: 120,
+      retries: 0,
+      rdap: { fetch: hangingFetch as unknown as typeof fetch },
+    });
+
+    expect(res.protocol).toBe('whois');
+    expect(res.source).toBe('whois.verisign-grs.com');
+    expect(res.meta.hops).toHaveLength(2);
+    expect(res.meta.hops[0]).toMatchObject({ protocol: 'rdap', status: 'timeout' });
+    expect(res.meta.hops[1]).toMatchObject({ protocol: 'whois', status: 'ok' });
+  });
+
+  it('falls back to RDAP when preferRdap is false and WHOIS fails in auto mode', async () => {
+    tcpMock.mockRejectedValueOnce(new WhoisError('connect_timeout', 'WHOIS down'));
+    const fetchOk = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ objectClassName: 'domain', ldhName: 'example.com', status: ['active'] }),
+          { status: 200, headers: { 'content-type': 'application/rdap+json' } },
+        ),
+    );
+
+    const res = await lookupDomain('example.com', {
+      transport: 'auto',
+      preferRdap: false,
+      offline: true,
+      retries: 0,
+      rdap: { fetch: fetchOk as unknown as typeof fetch },
+    });
+
+    expect(tcpMock).toHaveBeenCalledTimes(1);
+    expect(fetchOk).toHaveBeenCalledTimes(1);
+    expect(res.protocol).toBe('rdap');
+    expect(res.meta.hops).toHaveLength(2);
+    expect(res.meta.hops[0]).toMatchObject({ protocol: 'whois', status: 'timeout' });
+    expect(res.meta.hops[1]).toMatchObject({ protocol: 'rdap', status: 'ok' });
   });
 
   it('supports preferRdap: false, follow: 0, and AbortSignal cancellation', async () => {

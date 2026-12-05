@@ -51,9 +51,6 @@ Standalone backoff calculation and error retryability check (`WhoisError` codes,
 class TimeoutError extends Error { readonly timeoutMs: number }
 
 function createTimeoutSignal(timeoutMs: number, parent?: AbortSignal): TimeoutSignalHandle
-function withTimeout<T>(fn: (signal: AbortSignal) => Promise<T>, timeoutMs: number, parent?: AbortSignal): Promise<T>
-function raceAbortSignals(signals: readonly (AbortSignal | undefined)[]): { signal: AbortSignal; clear: () => void }
-function applySocketTimeout(socket: Socket, timeoutMs: number, options?: ...): () => void
 ```
 
 Always call `.clear()` in a `finally` block so timers and abort listeners don't leak.
@@ -76,5 +73,4 @@ function isWhoisError(error: unknown): error is WhoisError
 function mapToWhoisError(error: unknown, fallbackCode?: WhoisErrorCode, details?: ...): WhoisError
 function createTimeoutError(phase: TimeoutPhase, timeoutMs: number, server?: string, attempt?: number): WhoisError
 function createMaxSizeError(maxBytes: number, server?: string, attempt?: number): WhoisError
-function createRetryExhaustedError(lastError: unknown, attempts: number, server?: string): WhoisError
 ```

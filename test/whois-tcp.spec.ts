@@ -242,4 +242,11 @@ describe('transport/whois-tcp', () => {
       }),
     ).rejects.toSatisfy((err: unknown) => isWhoisError(err) && err.code === 'aborted');
   });
+
+  it('rejects queries containing CR or LF characters before opening a socket', async () => {
+    await expect(
+      whoisTcp({ host: 'whois.example.com', query: 'example.com\r\nFLUSHALL' }),
+    ).rejects.toSatisfy((err: unknown) => isWhoisError(err) && err.code === 'invalid_query');
+    expect(writtenQueries).toHaveLength(0);
+  });
 });

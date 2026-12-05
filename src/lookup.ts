@@ -44,6 +44,7 @@ async function executeRdapPhase(
   rdapUrls: readonly string[],
   options: LookupOptions,
   signal: AbortSignal,
+  phaseTimeoutMs: number,
   hops: TransportHop[],
   serverChain: string[],
   overallStart: number,
@@ -61,86 +62,104 @@ async function executeRdapPhase(
   }
 
   let lastError: WhoisError | undefined;
+  const phaseTimeout = createTimeoutSignal(phaseTimeoutMs, signal);
 
-  for (const target of targets) {
-    if (signal.aborted) {
-      lastError = mapToWhoisError(signal.reason, 'aborted');
-      break;
-    }
-
-    const requestUrl = resolveRdapUrl(normalized, target);
-    const hopStart = Date.now();
-    const startedAt = new Date(hopStart).toISOString();
-    serverChain.push(requestUrl);
-
-    try {
-      const response = await rdapHttp(normalized, {
-        url: requestUrl,
-        timeoutMs: options.rdap?.timeoutMs ?? options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-        retries: options.retries ?? DEFAULT_RETRIES,
-        maxBytes: options.maxResponseSize ?? DEFAULT_MAX_RESPONSE_SIZE,
-        ...(options.rdap?.headers !== undefined && { headers: options.rdap.headers }),
-        ...(options.rdap?.fetch !== undefined && { fetch: options.rdap.fetch }),
-        signal,
-      });
-
-      const { data, decoded } = parseRdapJson(response.buffer, {
-        ...(response.headers['content-type'] !== undefined && {
-          httpContentType: response.headers['content-type'],
-        }),
-        server: response.url,
-      });
-
-      const raw = formatRdapAsText(data, response.url);
-
-      hops.push({
-        protocol: 'rdap',
-        server: response.url,
-        startedAt,
-        durationMs: Date.now() - hopStart,
-        bytesReceived: response.buffer.length,
-        status: 'ok',
-      });
-
-      return {
-        result: {
-          query: normalized.input,
-          normalizedQuery: normalized.value,
-          kind: normalized.kind,
-          protocol: 'rdap',
-          ...(normalized.tld !== undefined && { tld: normalized.tld }),
-          raw,
-          rdap: data,
-          encoding: 'utf-8',
-          source: response.url,
-          meta: {
-            durationMs: Date.now() - overallStart,
-            serverChain,
-            hops,
-            detectedEncoding: decoded.meta.detected,
-            encodingMeta: decoded.meta,
-            truncated: false,
-            ...(data.rdapConformance !== undefined && { rdapConformance: data.rdapConformance }),
-          },
-        },
-      };
-    } catch (err) {
-      const mapped = mapToWhoisError(err, 'transport_failure', { server: requestUrl });
-      hops.push({
-        protocol: 'rdap',
-        server: requestUrl,
-        startedAt,
-        durationMs: Date.now() - hopStart,
-        status: errorToHopStatus(mapped),
-        errorCode: mapped.code,
-        note: mapped.message,
-      });
-      lastError = mapped;
-
-      if (mapped.code === 'aborted') {
+  try {
+    for (const target of targets) {
+      if (signal.aborted) {
+        lastError = mapToWhoisError(signal.reason, 'aborted');
         break;
       }
+      if (phaseTimeout.didTimeout()) {
+        lastError = new WhoisError(
+          'rdap_timeout',
+          `RDAP phase timed out after ${phaseTimeoutMs}ms`,
+        );
+        break;
+      }
+
+      const requestUrl = resolveRdapUrl(normalized, target);
+      const hopStart = Date.now();
+      const startedAt = new Date(hopStart).toISOString();
+      serverChain.push(requestUrl);
+
+      try {
+        const response = await rdapHttp(normalized, {
+          url: requestUrl,
+          timeoutMs: options.rdap?.timeoutMs ?? phaseTimeoutMs,
+          retries: options.retries ?? DEFAULT_RETRIES,
+          maxBytes: options.maxResponseSize ?? DEFAULT_MAX_RESPONSE_SIZE,
+          ...(options.rdap?.headers !== undefined && { headers: options.rdap.headers }),
+          ...(options.rdap?.fetch !== undefined && { fetch: options.rdap.fetch }),
+          signal: phaseTimeout.signal,
+        });
+
+        const { data, decoded } = parseRdapJson(response.buffer, {
+          ...(response.headers['content-type'] !== undefined && {
+            httpContentType: response.headers['content-type'],
+          }),
+          server: response.url,
+        });
+
+        const raw = formatRdapAsText(data, response.url);
+
+        hops.push({
+          protocol: 'rdap',
+          server: response.url,
+          startedAt,
+          durationMs: Date.now() - hopStart,
+          bytesReceived: response.buffer.length,
+          status: 'ok',
+        });
+
+        return {
+          result: {
+            query: normalized.input,
+            normalizedQuery: normalized.value,
+            kind: normalized.kind,
+            protocol: 'rdap',
+            ...(normalized.tld !== undefined && { tld: normalized.tld }),
+            raw,
+            rdap: data,
+            encoding: 'utf-8',
+            source: response.url,
+            meta: {
+              durationMs: Date.now() - overallStart,
+              serverChain,
+              hops,
+              detectedEncoding: decoded.meta.detected,
+              encodingMeta: decoded.meta,
+              truncated: false,
+              ...(data.rdapConformance !== undefined && { rdapConformance: data.rdapConformance }),
+            },
+          },
+        };
+      } catch (err) {
+        const mapped =
+          phaseTimeout.didTimeout() && !signal.aborted
+            ? new WhoisError('rdap_timeout', `RDAP request timed out after ${phaseTimeoutMs}ms`, {
+                server: requestUrl,
+                cause: err,
+              })
+            : mapToWhoisError(err, 'transport_failure', { server: requestUrl });
+        hops.push({
+          protocol: 'rdap',
+          server: requestUrl,
+          startedAt,
+          durationMs: Date.now() - hopStart,
+          status: errorToHopStatus(mapped),
+          errorCode: mapped.code,
+          note: mapped.message,
+        });
+        lastError = mapped;
+
+        if (mapped.code === 'aborted' || phaseTimeout.didTimeout()) {
+          break;
+        }
+      }
     }
+  } finally {
+    phaseTimeout.clear();
   }
 
   return lastError ? { lastError } : {};
@@ -282,7 +301,6 @@ async function executeWhoisPhase(
 
   const decoded = decodeToUtf8(bestResponse.buffer, {
     ...(normalized.tld !== undefined && { tldHint: normalized.tld }),
-    serverHint: bestResponse.host,
     profile: 'whois',
   });
 
@@ -319,8 +337,14 @@ async function runNormalizedLookup(
   try {
     const transport = options.transport ?? 'auto';
     const preferRdap = options.preferRdap ?? true;
-    const shouldTryRdap = transport === 'rdap' || (transport === 'auto' && preferRdap);
-    const shouldTryWhois = transport === 'whois' || transport === 'auto';
+    const order: readonly ('rdap' | 'whois')[] =
+      transport === 'rdap'
+        ? ['rdap']
+        : transport === 'whois'
+          ? ['whois']
+          : preferRdap
+            ? ['rdap', 'whois']
+            : ['whois', 'rdap'];
 
     const servers = await resolveServersAsync(normalized, {
       ...(options.offline !== undefined && { offline: options.offline }),
@@ -328,60 +352,95 @@ async function runNormalizedLookup(
       signal: timeoutHandle.signal,
     });
 
-    let lastRdapError: WhoisError | undefined;
+    let lastError: WhoisError | undefined;
 
-    if (shouldTryRdap) {
-      const rdapAttempt = await executeRdapPhase(
-        normalized,
-        servers.rdapBaseUrls,
-        options,
-        timeoutHandle.signal,
-        hops,
-        serverChain,
-        overallStart,
-      );
+    for (let i = 0; i < order.length; i++) {
+      const step = order[i];
+      const hasFallback = i < order.length - 1;
 
-      if (rdapAttempt.result) {
-        return rdapAttempt.result;
+      if (options.signal?.aborted) {
+        throw mapToWhoisError(options.signal.reason, 'aborted');
       }
 
-      lastRdapError = rdapAttempt.lastError;
-
-      if (lastRdapError?.code === 'aborted' && options.signal?.aborted) {
-        throw lastRdapError;
-      }
-
-      if (!shouldTryWhois) {
-        throw (
-          lastRdapError ??
-          new WhoisError('rdap_unavailable', `No RDAP endpoint available for ${normalized.value}`)
+      if (step === 'rdap') {
+        const rdapPhaseMs =
+          options.rdap?.timeoutMs ?? (hasFallback ? Math.max(1, Math.floor(timeoutMs * 0.5)) : timeoutMs);
+        const rdapAttempt = await executeRdapPhase(
+          normalized,
+          servers.rdapBaseUrls,
+          options,
+          timeoutHandle.signal,
+          rdapPhaseMs,
+          hops,
+          serverChain,
+          overallStart,
         );
-      }
-    }
 
-    if (shouldTryWhois) {
-      const whoisHost = options.whois?.host ?? servers.whoisHost;
-      if (!whoisHost) {
-        throw (
-          lastRdapError ??
-          new WhoisError('transport_failure', `No WHOIS server available for ${normalized.value}`)
-        );
+        if (rdapAttempt.result) {
+          return rdapAttempt.result;
+        }
+
+        if (rdapAttempt.lastError) {
+          lastError = rdapAttempt.lastError;
+        }
+
+        if (options.signal?.aborted) {
+          throw lastError ?? mapToWhoisError(options.signal.reason, 'aborted');
+        }
+
+        if (!hasFallback) {
+          throw (
+            lastError ??
+            new WhoisError('rdap_unavailable', `No RDAP endpoint available for ${normalized.value}`)
+          );
+        }
+        continue;
       }
 
-      return await executeWhoisPhase(
-        normalized,
-        whoisHost,
-        options.whois?.port ?? servers.whoisPort ?? DEFAULT_WHOIS_PORT,
-        options,
-        timeoutHandle.signal,
-        hops,
-        serverChain,
-        overallStart,
-      );
+      if (step === 'whois') {
+        const whoisHost = options.whois?.host ?? servers.whoisHost;
+        if (!whoisHost) {
+          if (!hasFallback) {
+            throw (
+              lastError ??
+              new WhoisError('transport_failure', `No WHOIS server available for ${normalized.value}`)
+            );
+          }
+          continue;
+        }
+
+        const whoisPhaseTimeout = hasFallback
+          ? createTimeoutSignal(
+              options.whois?.responseTimeoutMs ?? Math.max(1, Math.floor(timeoutMs * 0.5)),
+              timeoutHandle.signal,
+            )
+          : undefined;
+
+        try {
+          return await executeWhoisPhase(
+            normalized,
+            whoisHost,
+            options.whois?.port ?? servers.whoisPort ?? DEFAULT_WHOIS_PORT,
+            options,
+            whoisPhaseTimeout?.signal ?? timeoutHandle.signal,
+            hops,
+            serverChain,
+            overallStart,
+          );
+        } catch (err) {
+          const mapped = mapToWhoisError(err, 'transport_failure', { server: whoisHost });
+          if (!hasFallback || options.signal?.aborted || mapped.code === 'referral_limit') {
+            throw mapped;
+          }
+          lastError = mapped;
+        } finally {
+          whoisPhaseTimeout?.clear();
+        }
+      }
     }
 
     throw (
-      lastRdapError ??
+      lastError ??
       new WhoisError('transport_failure', `No transport available for ${normalized.value}`)
     );
   } catch (error) {
@@ -419,8 +478,11 @@ export async function lookupDomain(
 
 export async function lookupIp(ip: string, options: LookupOptions = {}): Promise<LookupResult> {
   const normalized = normalizeQuery(ip);
-  if (normalized.kind === 'domain') {
-    throw new WhoisError('invalid_query', `Expected an IP address, CIDR, or ASN: ${ip}`);
+  if (normalized.kind !== 'ipv4' && normalized.kind !== 'ipv6' && normalized.kind !== 'ip-cidr') {
+    throw new WhoisError(
+      'invalid_query',
+      `Expected an IP address or CIDR block, received ${normalized.kind}: ${ip}`,
+    );
   }
   return runNormalizedLookup(normalized, options);
 }
@@ -437,12 +499,15 @@ export async function lookupAsn(
   return runNormalizedLookup(normalized, options);
 }
 
-/** Runs multiple lookups with bounded concurrency and returns settled results in input order. */
-export async function lookupMany(
+async function runBatch(
   queries: readonly string[],
-  options: BatchLookupOptions = {},
+  options: BatchLookupOptions,
+  runner: (query: string, opts: LookupOptions) => Promise<LookupResult>,
 ): Promise<BatchSettledResult[]> {
-  const concurrency = Math.max(1, Math.floor(options.concurrency ?? DEFAULT_CONCURRENCY));
+  const rawConcurrency = options.concurrency ?? DEFAULT_CONCURRENCY;
+  const concurrency = Number.isFinite(rawConcurrency)
+    ? Math.max(1, Math.floor(rawConcurrency))
+    : DEFAULT_CONCURRENCY;
   const results = new Array<BatchSettledResult>(queries.length);
   let nextIndex = 0;
 
@@ -454,7 +519,7 @@ export async function lookupMany(
       if (query === undefined) return;
 
       try {
-        const result = await lookup(query, options);
+        const result = await runner(query, options);
         results[idx] = { query, ok: true, result };
       } catch (error) {
         results[idx] = { query, ok: false, error: mapToWhoisError(error) };
@@ -467,12 +532,20 @@ export async function lookupMany(
   return results;
 }
 
+/** Runs multiple lookups with bounded concurrency and returns settled results in input order. */
+export async function lookupMany(
+  queries: readonly string[],
+  options: BatchLookupOptions = {},
+): Promise<BatchSettledResult[]> {
+  return runBatch(queries, options, lookup);
+}
+
 /** Runs multiple domain lookups concurrently and throws on the first failure. */
 export async function lookupDomains(
   domains: readonly string[],
   options: BatchLookupOptions = {},
 ): Promise<LookupResult[]> {
-  const settled = await lookupMany(domains, options);
+  const settled = await runBatch(domains, options, lookupDomain);
   const output: LookupResult[] = [];
   for (const item of settled) {
     if (!item.ok) {

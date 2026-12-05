@@ -49,6 +49,15 @@ function tryParseAsn(raw: string): string | undefined {
   return String(num);
 }
 
+function extractUrlHost(raw: string): string | undefined {
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) return undefined;
+  try {
+    return new URL(raw).hostname;
+  } catch {
+    return undefined;
+  }
+}
+
 export function inferKind(input: string): QueryKind {
   const trimmed = input.trim();
   if (!trimmed) {
@@ -63,6 +72,13 @@ export function inferKind(input: string): QueryKind {
   const ipVersion = isIP(strippedIp);
   if (ipVersion === 4) return 'ipv4';
   if (ipVersion === 6) return 'ipv6';
+
+  const urlHost = extractUrlHost(trimmed);
+  if (urlHost) {
+    const urlIpVersion = isIP(stripIpv6Decorations(urlHost));
+    if (urlIpVersion === 4) return 'ipv4';
+    if (urlIpVersion === 6) return 'ipv6';
+  }
 
   if (tryParseAsn(trimmed) !== undefined) {
     return 'asn';
@@ -129,10 +145,13 @@ function extractDomainHost(raw: string): string {
   candidate = candidate.replace(/\.+$/, '').trim();
   let ascii = toAsciiDomain(candidate).toLowerCase();
 
-  // Only strip www. when 3+ labels exist so domains like www.com stay intact
+  // Only strip www. when 3+ labels exist and the remainder is not itself a known multi-level TLD
   const parts = ascii.split('.').filter(Boolean);
   if (parts.length >= 3 && parts[0] === 'www') {
-    ascii = parts.slice(1).join('.');
+    const rest = parts.slice(1).join('.');
+    if (TLD_REGISTRY[rest] === undefined) {
+      ascii = rest;
+    }
   }
 
   return ascii;
@@ -144,6 +163,11 @@ export function normalizeQuery(input: string): NormalizedQuery {
   }
 
   const trimmed = input.trim();
+  // eslint-disable-next-line no-control-regex
+  if (/[\x00-\x1f\x7f]/.test(trimmed)) {
+    throw new WhoisError('invalid_query', 'Query input must not contain control characters');
+  }
+
   const kind = inferKind(trimmed);
 
   switch (kind) {
@@ -157,7 +181,8 @@ export function normalizeQuery(input: string): NormalizedQuery {
 
     case 'ipv4':
     case 'ipv6': {
-      const stripped = stripIpv6Decorations(trimmed);
+      const hostOrRaw = extractUrlHost(trimmed) ?? trimmed;
+      const stripped = stripIpv6Decorations(hostOrRaw);
       const parsed = ipaddr.parse(stripped);
       return { input, kind, value: parsed.toString() };
     }
@@ -172,7 +197,8 @@ export function normalizeQuery(input: string): NormalizedQuery {
 
     case 'domain': {
       const ascii = extractDomainHost(trimmed);
-      if (!ascii || ascii.includes(' ')) {
+      // eslint-disable-next-line no-control-regex
+      if (!ascii || /[\s\x00-\x1f\x7f]/.test(ascii)) {
         throw new WhoisError('invalid_query', `Invalid domain name: ${input}`);
       }
       const labels = ascii.split('.').filter(Boolean);

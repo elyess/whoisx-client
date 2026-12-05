@@ -225,4 +225,43 @@ describe('transport/rdap-http & rdap-format', () => {
     expect(() => parseRdapJson(Buffer.from('not-json'), { server: 'https://rdap.example/' })).toThrow();
     expect(() => parseRdapJson(Buffer.from('[1,2,3]'), { server: 'https://rdap.example/' })).toThrow();
   });
+
+  it('follows safe RDAP redirects and refuses unsafe private/loopback redirects', async () => {
+    const safeRedirectFetch = vi.fn(async (url: string) => {
+      if (url === 'https://rdap.example/domain/example.com') {
+        return new Response(null, {
+          status: 302,
+          headers: { location: 'https://rdap.authoritative.example/domain/example.com' },
+        });
+      }
+      return new Response(JSON.stringify({ objectClassName: 'domain', ldhName: 'example.com' }), {
+        status: 200,
+        headers: { 'content-type': 'application/rdap+json' },
+      });
+    });
+
+    const ok = await rdapHttp('example.com', {
+      baseUrl: 'https://rdap.example/',
+      retries: 0,
+      fetch: safeRedirectFetch as unknown as typeof fetch,
+    });
+    expect(ok.url).toBe('https://rdap.authoritative.example/domain/example.com');
+    expect(safeRedirectFetch).toHaveBeenCalledTimes(2);
+
+    const unsafeRedirectFetch = vi.fn(async () => {
+      return new Response(null, {
+        status: 302,
+        headers: { location: 'http://169.254.169.254/latest/meta-data/' },
+      });
+    });
+
+    await expect(
+      rdapHttp('example.com', {
+        baseUrl: 'https://rdap.example/',
+        retries: 2,
+        fetch: unsafeRedirectFetch as unknown as typeof fetch,
+      }),
+    ).rejects.toSatisfy((err: unknown) => isWhoisError(err) && err.code === 'rdap_unavailable');
+    expect(unsafeRedirectFetch).toHaveBeenCalledTimes(1);
+  });
 });

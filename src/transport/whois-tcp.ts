@@ -219,6 +219,9 @@ export async function whoisTcp(options: WhoisTcpOptions): Promise<WhoisTcpResult
   if (!host) {
     throw new WhoisError('invalid_query', 'WHOIS host must be a non-empty hostname');
   }
+  if (/[\r\n]/.test(options.query)) {
+    throw new WhoisError('invalid_query', 'WHOIS query must not contain CR or LF characters');
+  }
 
   const port = options.port ?? DEFAULT_WHOIS_PORT;
   const connectTimeoutMs = options.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;

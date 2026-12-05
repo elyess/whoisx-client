@@ -1,17 +1,8 @@
-import { EventEmitter } from 'node:events';
-import type { Socket } from 'node:net';
-
 import { describe, expect, it, vi } from 'vitest';
 
 import { isWhoisError, mapToWhoisError, WhoisError } from '../src/errors.js';
 import { computeBackoffDelay, isRetryableError, retry } from '../src/util/retry.js';
-import {
-  applySocketTimeout,
-  createTimeoutSignal,
-  raceAbortSignals,
-  TimeoutError,
-  withTimeout,
-} from '../src/util/timeout.js';
+import { createTimeoutSignal, TimeoutError } from '../src/util/timeout.js';
 
 describe('util/retry & util/timeout', () => {
   describe('computeBackoffDelay', () => {
@@ -36,6 +27,8 @@ describe('util/retry & util/timeout', () => {
       expect(isRetryableError(new WhoisError('connect_timeout', 'timeout'))).toBe(true);
       expect(isRetryableError(new WhoisError('rate_limited', '429', { statusCode: 429 }))).toBe(true);
       expect(isRetryableError(new WhoisError('rdap_not_found', '404', { statusCode: 404 }))).toBe(false);
+      expect(isRetryableError(new WhoisError('transport_failure', '405', { statusCode: 405 }))).toBe(false);
+      expect(isRetryableError(new WhoisError('transport_failure', '451', { statusCode: 451 }))).toBe(false);
       expect(isRetryableError(new WhoisError('aborted', 'aborted'))).toBe(false);
       expect(isRetryableError(new WhoisError('max_size_exceeded', 'too big'))).toBe(false);
       expect(isRetryableError(Object.assign(new Error('reset'), { code: 'ECONNRESET' }))).toBe(true);
@@ -118,7 +111,7 @@ describe('util/retry & util/timeout', () => {
   });
 
   describe('timeouts and AbortSignal composition', () => {
-    it('triggers TimeoutError via createTimeoutSignal and withTimeout', async () => {
+    it('triggers TimeoutError via createTimeoutSignal and propagates parent aborts', () => {
       vi.useFakeTimers();
       try {
         const handle = createTimeoutSignal(100);
@@ -132,26 +125,6 @@ describe('util/retry & util/timeout', () => {
         vi.useRealTimers();
       }
 
-      const value = await withTimeout(async () => 42, 500);
-      expect(value).toBe(42);
-    });
-
-    it('races multiple AbortSignals and cleans up listeners', () => {
-      const c1 = new AbortController();
-      const c2 = new AbortController();
-      const raced = raceAbortSignals([c1.signal, c2.signal]);
-      expect(raced.signal.aborted).toBe(false);
-      c2.abort('stop');
-      expect(raced.signal.aborted).toBe(true);
-      expect(raced.signal.reason).toBe('stop');
-      raced.clear();
-
-      // Pre-aborted input signal
-      const preAborted = raceAbortSignals([c2.signal]);
-      expect(preAborted.signal.aborted).toBe(true);
-      preAborted.clear();
-
-      // Parent signal propagation in createTimeoutSignal
       const parent = new AbortController();
       const child = createTimeoutSignal(5_000, parent.signal);
       parent.abort('parent-stop');
@@ -162,45 +135,6 @@ describe('util/retry & util/timeout', () => {
       const preParent = createTimeoutSignal(5_000, parent.signal);
       expect(preParent.signal.aborted).toBe(true);
       preParent.clear();
-    });
-
-    it('applies socket timeout and AbortSignal and destroys socket cleanly', () => {
-      vi.useFakeTimers();
-      try {
-        const destroy = vi.fn(function (this: { destroyed: boolean }) {
-          this.destroyed = true;
-        });
-        const fakeSocket = Object.assign(new EventEmitter(), {
-          destroyed: false,
-          destroy,
-        }) as unknown as Socket;
-
-        const onTimeout = vi.fn();
-        const cleanup = applySocketTimeout(fakeSocket, 50, { onTimeout });
-        vi.advanceTimersByTime(50);
-        expect(onTimeout).toHaveBeenCalledTimes(1);
-        expect(destroy).toHaveBeenCalledTimes(1);
-        cleanup();
-
-        // Abort path on socket timeout helper
-        const abortController = new AbortController();
-        const destroy2 = vi.fn();
-        const fakeSocket2 = Object.assign(new EventEmitter(), {
-          destroyed: false,
-          destroy: destroy2,
-        }) as unknown as Socket;
-        const onAbort = vi.fn();
-        const cleanup2 = applySocketTimeout(fakeSocket2, 5000, {
-          signal: abortController.signal,
-          onAbort,
-        });
-        abortController.abort();
-        expect(onAbort).toHaveBeenCalledTimes(1);
-        expect(destroy2).toHaveBeenCalledTimes(1);
-        cleanup2();
-      } finally {
-        vi.useRealTimers();
-      }
     });
 
     it('maps native errors consistently to WhoisError', () => {

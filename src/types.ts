@@ -57,7 +57,6 @@ export interface DecodeOptions {
   readonly httpContentType?: string;
   readonly charsetHint?: string;
   readonly tldHint?: string;
-  readonly serverHint?: string;
   readonly profile?: EncodingProfile;
 }
 

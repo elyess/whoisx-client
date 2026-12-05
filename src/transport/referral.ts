@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 import type { Referral, ReferralScheme, ReferralSource } from '../types.js';
 
 const MAX_SCAN_BYTES = 16_384;
@@ -86,7 +88,15 @@ function parseTarget(rawValue: string): ParsedTarget | undefined {
   }
 
   const host = hostPart.trim().toLowerCase().replace(/\.+$/, '');
-  if (!host || PLACEHOLDER_VALUES.has(host) || !HOSTNAME_RE.test(host)) {
+  if (
+    !host ||
+    PLACEHOLDER_VALUES.has(host) ||
+    isIP(host) !== 0 ||
+    host === 'localhost' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    !HOSTNAME_RE.test(host)
+  ) {
     return undefined;
   }
 
@@ -126,7 +136,9 @@ export function parseReferral(input: Buffer | string, currentHost?: string): Ref
       continue;
     }
 
-    const followable = target.scheme === null || target.scheme === 'whois';
+    const followable =
+      (target.scheme === null || target.scheme === 'whois') &&
+      (target.port === undefined || target.port === 43);
     const source: ReferralSource = iana ? 'iana' : pattern.source;
 
     return {

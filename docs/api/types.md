@@ -73,7 +73,6 @@ type WhoisErrorCode =
   | 'rdap_timeout'
   | 'rdap_not_found'
   | 'rate_limited'
-  | 'retry_exhausted'
   | 'max_size_exceeded';
 
 type RirId = 'arin' | 'ripe' | 'apnic' | 'lacnic' | 'afrinic';

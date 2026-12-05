@@ -42,17 +42,10 @@ export type {
   RetryHookResult,
   RetryOptions,
 } from './util/retry.js';
-export {
-  applySocketTimeout,
-  createTimeoutSignal,
-  raceAbortSignals,
-  TimeoutError,
-  withTimeout,
-} from './util/timeout.js';
+export { createTimeoutSignal, TimeoutError } from './util/timeout.js';
 
 export {
   createMaxSizeError,
-  createRetryExhaustedError,
   createTimeoutError,
   isWhoisError,
   mapToWhoisError,

@@ -43,12 +43,10 @@ const NON_RETRYABLE_WHOIS_CODES = new Set<WhoisErrorCode>([
   'referral_limit',
   'rdap_not_found',
   'rdap_unavailable',
-  'retry_exhausted',
   'max_size_exceeded',
 ]);
 
 const RETRYABLE_HTTP_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
-const NON_RETRYABLE_HTTP_STATUSES = new Set([400, 401, 403, 404, 409, 410, 422]);
 
 const RETRYABLE_NODE_CODES = new Set([
   'ECONNRESET',
@@ -68,7 +66,7 @@ export function isRetryableError(error: unknown): boolean {
   if (isWhoisError(error)) {
     if (error.statusCode !== undefined) {
       if (RETRYABLE_HTTP_STATUSES.has(error.statusCode)) return true;
-      if (NON_RETRYABLE_HTTP_STATUSES.has(error.statusCode)) return false;
+      if (error.statusCode >= 400 && error.statusCode < 500) return false;
     }
     if (RETRYABLE_WHOIS_CODES.has(error.code)) return true;
     if (NON_RETRYABLE_WHOIS_CODES.has(error.code)) return false;
@@ -87,7 +85,7 @@ export function isRetryableError(error: unknown): boolean {
           : undefined;
     if (status !== undefined) {
       if (RETRYABLE_HTTP_STATUSES.has(status)) return true;
-      if (NON_RETRYABLE_HTTP_STATUSES.has(status)) return false;
+      if (status >= 400 && status < 500) return false;
     }
 
     const code =

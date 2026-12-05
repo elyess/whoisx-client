@@ -6,7 +6,19 @@
 
 | Version | Node.js | Format | TypeScript | Status |
 | --- | --- | --- | --- | --- |
-| `0.1.x` | `>= 18.17.0` | Pure ESM | `>= 5.0` | Active |
+| `0.2.x` | `>= 18.17.0` | Pure ESM | `>= 5.0` | Active |
+| `0.1.x` | `>= 18.17.0` | Pure ESM | `>= 5.0` | Superseded |
+
+## v0.2.0
+
+Security hardening, fallback fixes, and cleanup.
+
+- Reject control characters/newlines in `normalizeQuery()` and `whoisTcp()`, classify IP URLs as IP addresses, and preserve `www.` under known multi-level TLDs (`www.eu.org`).
+- Harden SSRF protections: block IP literals, `localhost`, `.local`/`.internal` hosts, and non-43 ports in WHOIS referrals; fix IPv6 `[::1]` and non-unicast IP filtering in `isSafeHttpUrl`; validate RDAP HTTP redirects manually (max 5 hops).
+- Fix `'auto'` transport fallback when RDAP times out under default `timeoutMs` or when `preferRdap: false` and WHOIS fails; enforce strict kind checks in `lookupIp()` and `lookupDomains()`, and guard `NaN` concurrency in `lookupMany()`.
+- Deduplicate concurrent cold IANA bootstrap fetches and skip `chardet` on clean UTF-8 responses.
+- Treat all HTTP 4xx errors except 408/425/429 as non-retryable.
+- Breaking cleanup: removed unused `createRetryExhaustedError`, `'retry_exhausted'`, `withTimeout`, `raceAbortSignals`, `applySocketTimeout`, and unread `DecodeOptions.serverHint`.
 
 ## v0.1.0
 

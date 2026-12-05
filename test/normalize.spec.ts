@@ -54,10 +54,28 @@ describe('query/normalize', () => {
         expect(q.labels).toEqual(['example', 'com']);
       }
 
-      // Must NOT corrupt 2-label domains starting with www
+      // Must NOT corrupt 2-label domains starting with www or domains under multi-level TLDs
       const wwwCom = normalizeQuery('www.com');
       expect(wwwCom.value).toBe('www.com');
       expect(wwwCom.tld).toBe('com');
+
+      const wwwEuOrg = normalizeQuery('www.eu.org');
+      expect(wwwEuOrg.value).toBe('www.eu.org');
+      expect(wwwEuOrg.tld).toBe('eu.org');
+    });
+
+    it('rejects control characters/newlines and classifies IP URLs as IP addresses', () => {
+      for (const bad of ['example.com\r\nFLUSHALL', 'example.com\nfoo', 'example.com\tbar']) {
+        expect(() => normalizeQuery(bad)).toThrow();
+      }
+
+      const v4Url = normalizeQuery('https://8.8.8.8/path?a=1');
+      expect(v4Url.kind).toBe('ipv4');
+      expect(v4Url.value).toBe('8.8.8.8');
+
+      const v6Url = normalizeQuery('http://[2001:db8::1]:8080/');
+      expect(v6Url.kind).toBe('ipv6');
+      expect(v6Url.value).toBe('2001:db8::1');
     });
 
     it('normalizes IDN domains and preserves unicode display form', () => {

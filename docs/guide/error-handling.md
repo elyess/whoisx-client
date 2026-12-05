@@ -38,8 +38,7 @@ try {
 | `rate_limited` | Yes | RDAP returned HTTP 429. `retryAfterMs` holds the parsed `Retry-After` delay (capped at 60s). |
 | `referral_limit` | No | WHOIS referral chain exceeded `options.follow`. |
 | `max_size_exceeded` | No | Response went over `maxResponseSize` / `maxBytes`. |
-| `transport_failure` | Depends | Transient network errors (`ECONNRESET`, `ENOTFOUND`, HTTP 5xx) are retried; HTTP 4xx (400/403) are not. |
-| `retry_exhausted` | No | Returned by `createRetryExhaustedError`. |
+| `transport_failure` | Depends | Transient network errors (`ECONNRESET`, `ENOTFOUND`, HTTP 5xx) are retried; HTTP 4xx (except 408/425/429) are not. |
 
 ## Reading hop history
 

@@ -10,7 +10,6 @@ export type WhoisErrorCode =
   | 'rdap_timeout'
   | 'rdap_not_found'
   | 'rate_limited'
-  | 'retry_exhausted'
   | 'max_size_exceeded';
 
 export type TimeoutPhase = 'connect' | 'response';
@@ -100,23 +99,6 @@ export function createMaxSizeError(
   );
 }
 
-export function createRetryExhaustedError(
-  lastError: unknown,
-  attempts: number,
-  server?: string,
-): WhoisError {
-  const lastMessage = lastError instanceof Error ? lastError.message : String(lastError);
-  return new WhoisError(
-    'retry_exhausted',
-    `Request failed after ${attempts} attempts: ${lastMessage}`,
-    {
-      attempts,
-      cause: lastError,
-      ...(server !== undefined && { server }),
-    },
-  );
-}
-
 const TIMEOUT_NODE_CODES = new Set([
   'ETIMEOUT',
   'ETIMEDOUT',
@@ -151,13 +133,6 @@ export function mapToWhoisError(
 
   if (errObj?.name === 'TimeoutError' || (nodeCode !== undefined && TIMEOUT_NODE_CODES.has(nodeCode))) {
     return new WhoisError('timeout', message || 'Operation timed out', {
-      ...details,
-      cause: error,
-    });
-  }
-
-  if (nodeCode === 'RDAP_UNAVAILABLE') {
-    return new WhoisError('rdap_unavailable', message || 'RDAP service unavailable', {
       ...details,
       cause: error,
     });

@@ -40,6 +40,14 @@ describe('transport/referral', () => {
       host: 'whois.custom.net',
       port: 4343,
       scheme: 'whois',
+      followable: false,
+    });
+
+    const withPort43 = parseReferral('ReferralServer: whois://whois.custom.net:43');
+    expect(withPort43).toMatchObject({
+      host: 'whois.custom.net',
+      port: 43,
+      scheme: 'whois',
       followable: true,
     });
 
@@ -67,6 +75,14 @@ describe('transport/referral', () => {
     expect(
       parseReferral('Registrar WHOIS Server: whois.verisign-grs.com', 'whois.verisign-grs.com'),
     ).toBeNull();
+  });
+
+  it('rejects IP literals and local/internal SSRF referral targets', () => {
+    expect(parseReferral('Registrar WHOIS Server: 169.254.169.254:80')).toBeNull();
+    expect(parseReferral('ReferralServer: whois://127.0.0.1:6379')).toBeNull();
+    expect(parseReferral('Registrar WHOIS Server: metadata.google.internal')).toBeNull();
+    expect(parseReferral('Registrar WHOIS Server: printer.local')).toBeNull();
+    expect(parseReferral('Registrar WHOIS Server: localhost')).toBeNull();
   });
 
   it('only scans a bounded prefix of huge responses', () => {

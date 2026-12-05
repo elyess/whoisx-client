@@ -75,7 +75,14 @@ describe('query/resolve', () => {
           services: [
             [
               ['customtld'],
-              ['http://localhost:8080/', 'https://rdap.custom.example/v1'],
+              [
+                'http://localhost:8080/',
+                'http://[::1]:8080/',
+                'http://169.254.169.254/latest/meta-data/',
+                'http://127.0.0.2/',
+                'http://[::ffff:127.0.0.1]/',
+                'https://rdap.custom.example/v1',
+              ],
             ],
           ],
         }),
@@ -146,5 +153,30 @@ describe('query/resolve', () => {
     });
     expect(v6.source).toBe('bootstrap');
     expect(v6.rdapBaseUrls).toEqual(['https://rdap.private-v6.example/']);
+  });
+
+  it('deduplicates concurrent IANA bootstrap fetches while cache is cold', async () => {
+    let fetchCalls = 0;
+    const slowFetch = vi.fn(async () => {
+      fetchCalls++;
+      await new Promise((r) => setTimeout(r, 20));
+      return new Response(
+        JSON.stringify({ services: [[['dedupetld'], ['https://rdap.dedupe.example/']]] }),
+        { status: 200 },
+      );
+    });
+
+    const query = normalizeQuery('site.dedupetld');
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        resolveServersAsync(query, { fetch: slowFetch as unknown as typeof fetch }),
+      ),
+    );
+
+    expect(fetchCalls).toBe(1);
+    for (const res of results) {
+      expect(res.source).toBe('bootstrap');
+      expect(res.rdapBaseUrls).toEqual(['https://rdap.dedupe.example/']);
+    }
   });
 });

@@ -5,7 +5,7 @@ import {
   WhoisError,
 } from '../errors.js';
 import { normalizeQuery, toRdapPath } from '../query/normalize.js';
-import { resolveServers } from '../query/resolve.js';
+import { isSafeHttpUrl, resolveServers } from '../query/resolve.js';
 import type { NormalizedQuery, RdapHttpOptions, RdapHttpResult } from '../types.js';
 import { parseCharsetFromContentType } from '../util/encoding.js';
 import { retry } from '../util/retry.js';
@@ -15,6 +15,7 @@ const DEFAULT_RDAP_TIMEOUT_MS = 10_000;
 const DEFAULT_RDAP_RETRIES = 2;
 const DEFAULT_RDAP_MAX_BYTES = 5 * 1024 * 1024;
 const MAX_RETRY_AFTER_MS = 60_000;
+const MAX_REDIRECTS = 5;
 const DEFAULT_RDAP_AGGREGATOR = 'https://rdap.org/';
 
 /** Parses an HTTP Retry-After value (seconds or HTTP-date), capped at 60s. */
@@ -154,15 +155,58 @@ export async function rdapHttp(
       const timeoutHandle = createTimeoutSignal(timeoutMs, options.signal);
 
       try {
-        const response = await fetchImpl(url, {
-          method: 'GET',
-          headers,
-          redirect: 'follow',
-          signal: timeoutHandle.signal,
-        });
+        let currentUrl = url;
+        let response: Response | undefined;
+
+        for (let redirects = 0; ; redirects++) {
+          response = await fetchImpl(currentUrl, {
+            method: 'GET',
+            headers,
+            redirect: 'manual',
+            signal: timeoutHandle.signal,
+          });
+
+          if (response.status >= 300 && response.status < 400) {
+            const location = response.headers.get('location');
+            if (!location) break;
+            await response.body?.cancel().catch(() => {});
+
+            if (redirects >= MAX_REDIRECTS) {
+              throw new WhoisError(
+                'rdap_unavailable',
+                `RDAP exceeded maximum redirects (${MAX_REDIRECTS}) at ${currentUrl}`,
+                { server: currentUrl, attempt, statusCode: response.status },
+              );
+            }
+
+            let nextUrl: string;
+            try {
+              nextUrl = new URL(location, currentUrl).toString();
+            } catch {
+              throw new WhoisError(
+                'rdap_unavailable',
+                `RDAP returned invalid redirect URL: ${location}`,
+                { server: currentUrl, attempt, statusCode: response.status },
+              );
+            }
+
+            if (!isSafeHttpUrl(nextUrl)) {
+              throw new WhoisError(
+                'rdap_unavailable',
+                `Refused unsafe RDAP redirect target: ${nextUrl}`,
+                { server: nextUrl, attempt, statusCode: response.status },
+              );
+            }
+
+            currentUrl = nextUrl;
+            continue;
+          }
+
+          break;
+        }
 
         const normalizedHeaders = normalizeHeaders(response.headers);
-        const finalUrl = response.url || url;
+        const finalUrl = response.url || currentUrl;
 
         if (response.status === 404) {
           await response.body?.cancel().catch(() => {});
