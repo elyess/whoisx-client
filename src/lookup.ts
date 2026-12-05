@@ -223,6 +223,7 @@ async function executeWhoisPhase(
         ...(options.whois?.bindAddress !== undefined && {
           bindAddress: options.whois.bindAddress,
         }),
+        ...(followsDone > 0 && { blockPrivateIps: true }),
         signal,
       });
 

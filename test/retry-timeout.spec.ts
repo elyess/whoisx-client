@@ -27,6 +27,7 @@ describe('util/retry & util/timeout', () => {
       expect(isRetryableError(new WhoisError('connect_timeout', 'timeout'))).toBe(true);
       expect(isRetryableError(new WhoisError('rate_limited', '429', { statusCode: 429 }))).toBe(true);
       expect(isRetryableError(new WhoisError('rdap_not_found', '404', { statusCode: 404 }))).toBe(false);
+      expect(isRetryableError(new WhoisError('transport_failure', '302', { statusCode: 302 }))).toBe(false);
       expect(isRetryableError(new WhoisError('transport_failure', '405', { statusCode: 405 }))).toBe(false);
       expect(isRetryableError(new WhoisError('transport_failure', '451', { statusCode: 451 }))).toBe(false);
       expect(isRetryableError(new WhoisError('aborted', 'aborted'))).toBe(false);

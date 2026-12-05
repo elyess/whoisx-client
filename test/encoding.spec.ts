@@ -67,6 +67,14 @@ describe('util/encoding', () => {
       profile: 'rdap',
     });
     expect(res.text).toBe('{"ldhName":"example.de","name":"Bücher GmbH"}');
+
+    // Non-Latin (Japanese) UTF-8 JSON body falsely labeled as iso-8859-1
+    const jpUtf8Body = Buffer.from('{"ldhName":"example.jp","name":"日本テスト株式会社"}', 'utf8');
+    const jpRes = decodeToUtf8(jpUtf8Body, {
+      httpContentType: 'application/rdap+json; charset=iso-8859-1',
+      profile: 'rdap',
+    });
+    expect(jpRes.text).toBe('{"ldhName":"example.jp","name":"日本テスト株式会社"}');
   });
 
   it('preserves whitespace in rdap profile while normalizing whois profile', () => {

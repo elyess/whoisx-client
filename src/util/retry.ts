@@ -66,7 +66,7 @@ export function isRetryableError(error: unknown): boolean {
   if (isWhoisError(error)) {
     if (error.statusCode !== undefined) {
       if (RETRYABLE_HTTP_STATUSES.has(error.statusCode)) return true;
-      if (error.statusCode >= 400 && error.statusCode < 500) return false;
+      if (error.statusCode >= 300 && error.statusCode < 500) return false;
     }
     if (RETRYABLE_WHOIS_CODES.has(error.code)) return true;
     if (NON_RETRYABLE_WHOIS_CODES.has(error.code)) return false;
@@ -85,7 +85,7 @@ export function isRetryableError(error: unknown): boolean {
           : undefined;
     if (status !== undefined) {
       if (RETRYABLE_HTTP_STATUSES.has(status)) return true;
-      if (status >= 400 && status < 500) return false;
+      if (status >= 300 && status < 500) return false;
     }
 
     const code =

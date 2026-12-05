@@ -49,13 +49,40 @@ function tryParseAsn(raw: string): string | undefined {
   return String(num);
 }
 
-function extractUrlHost(raw: string): string | undefined {
-  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) return undefined;
-  try {
-    return new URL(raw).hostname;
-  } catch {
-    return undefined;
+function extractCandidateHost(raw: string): string {
+  let candidate = raw.trim();
+
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate)) {
+    try {
+      const parsed = new URL(candidate);
+      candidate = parsed.hostname;
+    } catch {
+      candidate = candidate.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+    }
+  } else {
+    const slashIdx = candidate.indexOf('/');
+    if (slashIdx !== -1) candidate = candidate.slice(0, slashIdx);
+    const queryIdx = candidate.indexOf('?');
+    if (queryIdx !== -1) candidate = candidate.slice(0, queryIdx);
+    const hashIdx = candidate.indexOf('#');
+    if (hashIdx !== -1) candidate = candidate.slice(0, hashIdx);
+    const atIdx = candidate.lastIndexOf('@');
+    if (atIdx !== -1) candidate = candidate.slice(atIdx + 1);
+    const colonIdx = candidate.lastIndexOf(':');
+    if (
+      colonIdx !== -1 &&
+      !candidate.endsWith(']') &&
+      /^\d+$/.test(candidate.slice(colonIdx + 1))
+    ) {
+      const beforeColon = candidate.slice(0, colonIdx);
+      // Only strip :port when not a bare IPv6 address (bracketed IPv6 like [::1]:8080 is allowed)
+      if (!beforeColon.includes(':') || (beforeColon.startsWith('[') && beforeColon.endsWith(']'))) {
+        candidate = beforeColon;
+      }
+    }
   }
+
+  return candidate.replace(/\.+$/, '').trim();
 }
 
 export function inferKind(input: string): QueryKind {
@@ -73,11 +100,11 @@ export function inferKind(input: string): QueryKind {
   if (ipVersion === 4) return 'ipv4';
   if (ipVersion === 6) return 'ipv6';
 
-  const urlHost = extractUrlHost(trimmed);
-  if (urlHost) {
-    const urlIpVersion = isIP(stripIpv6Decorations(urlHost));
-    if (urlIpVersion === 4) return 'ipv4';
-    if (urlIpVersion === 6) return 'ipv6';
+  const candidateHost = extractCandidateHost(trimmed);
+  if (candidateHost && candidateHost !== trimmed) {
+    const hostIpVersion = isIP(stripIpv6Decorations(candidateHost));
+    if (hostIpVersion === 4) return 'ipv4';
+    if (hostIpVersion === 6) return 'ipv6';
   }
 
   if (tryParseAsn(trimmed) !== undefined) {
@@ -118,31 +145,7 @@ export function extractTld(domainOrLabels: string | readonly string[]): string |
 }
 
 function extractDomainHost(raw: string): string {
-  let candidate = raw.trim();
-
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate)) {
-    try {
-      const parsed = new URL(candidate);
-      candidate = parsed.hostname;
-    } catch {
-      candidate = candidate.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
-    }
-  } else {
-    const slashIdx = candidate.indexOf('/');
-    if (slashIdx !== -1) candidate = candidate.slice(0, slashIdx);
-    const queryIdx = candidate.indexOf('?');
-    if (queryIdx !== -1) candidate = candidate.slice(0, queryIdx);
-    const hashIdx = candidate.indexOf('#');
-    if (hashIdx !== -1) candidate = candidate.slice(0, hashIdx);
-    const atIdx = candidate.lastIndexOf('@');
-    if (atIdx !== -1) candidate = candidate.slice(atIdx + 1);
-    const colonIdx = candidate.lastIndexOf(':');
-    if (colonIdx !== -1 && /^\d+$/.test(candidate.slice(colonIdx + 1))) {
-      candidate = candidate.slice(0, colonIdx);
-    }
-  }
-
-  candidate = candidate.replace(/\.+$/, '').trim();
+  const candidate = extractCandidateHost(raw);
   let ascii = toAsciiDomain(candidate).toLowerCase();
 
   // Only strip www. when 3+ labels exist and the remainder is not itself a known multi-level TLD
@@ -181,8 +184,7 @@ export function normalizeQuery(input: string): NormalizedQuery {
 
     case 'ipv4':
     case 'ipv6': {
-      const hostOrRaw = extractUrlHost(trimmed) ?? trimmed;
-      const stripped = stripIpv6Decorations(hostOrRaw);
+      const stripped = stripIpv6Decorations(extractCandidateHost(trimmed));
       const parsed = ipaddr.parse(stripped);
       return { input, kind, value: parsed.toString() };
     }

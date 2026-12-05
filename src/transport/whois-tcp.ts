@@ -1,4 +1,5 @@
-import { createConnection, type NetConnectOpts, type Socket } from 'node:net';
+import { lookup as dnsLookup } from 'node:dns';
+import { createConnection, type LookupFunction, type NetConnectOpts, type Socket } from 'node:net';
 
 import {
   createMaxSizeError,
@@ -7,6 +8,7 @@ import {
   mapToWhoisError,
   WhoisError,
 } from '../errors.js';
+import { isPublicUnicastIp } from '../query/resolve.js';
 import type { WhoisTcpOptions, WhoisTcpResult } from '../types.js';
 import { retry } from '../util/retry.js';
 
@@ -36,6 +38,7 @@ function executeSingleTcpAttempt(
     readonly truncateOnMaxBytes: boolean;
     readonly queryTerminator: string;
     readonly bindAddress?: string;
+    readonly blockPrivateIps: boolean;
     readonly signal?: AbortSignal;
   },
   attempt: number,
@@ -60,10 +63,50 @@ function executeSingleTcpAttempt(
     let connectTimer: ReturnType<typeof setTimeout> | undefined;
     let responseTimer: ReturnType<typeof setTimeout> | undefined;
 
+    const safeLookup: LookupFunction = (hostname, opts, cb) => {
+      dnsLookup(hostname, opts, (err, address, family) => {
+        if (err) {
+          cb(err, address as never, family);
+          return;
+        }
+        if (Array.isArray(address)) {
+          const blocked = address.find((entry) => !isPublicUnicastIp(entry.address));
+          if (blocked) {
+            cb(
+              new WhoisError(
+                'invalid_query',
+                `Refused connection to non-public IP address ${blocked.address} for ${hostname}`,
+                { server: hostname, attempt },
+              ),
+              address as never,
+              family,
+            );
+            return;
+          }
+          cb(null, address as never, family);
+          return;
+        }
+        if (!isPublicUnicastIp(address)) {
+          cb(
+            new WhoisError(
+              'invalid_query',
+              `Refused connection to non-public IP address ${address} for ${hostname}`,
+              { server: hostname, attempt },
+            ),
+            address,
+            family,
+          );
+          return;
+        }
+        cb(null, address, family);
+      });
+    };
+
     const connectOpts: NetConnectOpts = {
       host: options.host,
       port: options.port,
       ...(options.bindAddress !== undefined && { localAddress: options.bindAddress }),
+      ...(options.blockPrivateIps && { lookup: safeLookup }),
     };
 
     let socket: Socket;
@@ -231,6 +274,7 @@ export async function whoisTcp(options: WhoisTcpOptions): Promise<WhoisTcpResult
   const maxAttempts = Math.max(1, (options.retries ?? DEFAULT_RETRIES) + 1);
   const backoffMs = options.backoffMs ?? DEFAULT_BACKOFF_MS;
   const queryTerminator = options.queryTerminator ?? DEFAULT_TERMINATOR;
+  const blockPrivateIps = options.blockPrivateIps ?? false;
 
   const startedAt = Date.now();
 
@@ -246,6 +290,7 @@ export async function whoisTcp(options: WhoisTcpOptions): Promise<WhoisTcpResult
           maxBytes,
           truncateOnMaxBytes,
           queryTerminator,
+          blockPrivateIps,
           ...(options.bindAddress !== undefined && { bindAddress: options.bindAddress }),
           ...(options.signal !== undefined && { signal: options.signal }),
         },

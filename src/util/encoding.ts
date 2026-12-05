@@ -107,7 +107,10 @@ function countControlChars(text: string): number {
   let count = 0;
   for (let i = 0; i < text.length; i++) {
     const code = text.charCodeAt(i);
-    if (code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) {
+    if (
+      (code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) ||
+      (code >= 0x80 && code <= 0x9f)
+    ) {
       count++;
     }
   }
@@ -251,7 +254,7 @@ export function decodeToUtf8(buffer: Buffer, options: DecodeOptions = {}): Decod
       }
 
       // Also recover when the header claims latin1/win1252 but the body is valid UTF-8
-      if (fromHeader !== 'utf-8' && headerScore.mojibake > 0) {
+      if (fromHeader !== 'utf-8') {
         const utf8Candidate = buffer.toString('utf8');
         const utf8Score = scoreDecodedText(utf8Candidate);
         if (utf8Score.penalty === 0) {

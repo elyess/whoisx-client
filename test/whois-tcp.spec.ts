@@ -104,17 +104,49 @@ class FakeSocket extends EventEmitter {
   }
 }
 
+vi.mock('node:dns', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:dns')>();
+  return {
+    ...actual,
+    lookup: vi.fn((hostname: string, opts: unknown, cb?: unknown) => {
+      const callback = (typeof opts === 'function' ? opts : cb) as (
+        err: NodeJS.ErrnoException | null,
+        address: string | Array<{ address: string; family: number }>,
+        family: number,
+      ) => void;
+      const isAll = typeof opts === 'object' && opts !== null && (opts as { all?: boolean }).all;
+      if (hostname === 'private-dns.example') {
+        callback(null, isAll ? [{ address: '169.254.169.254', family: 4 }] : '169.254.169.254', 4);
+        return;
+      }
+      callback(null, isAll ? [{ address: '93.184.216.34', family: 4 }] : '93.184.216.34', 4);
+    }),
+  };
+});
+
 vi.mock('node:net', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:net')>();
   return {
     ...actual,
-    createConnection: vi.fn((opts: { host?: string; port?: number }) => {
-      const step = scriptQueue.shift();
-      if (!step) {
-        throw new Error(`Unexpected TCP connection to ${opts.host}:${opts.port}`);
-      }
-      return new FakeSocket(opts.host ?? 'localhost', opts.port ?? 43, step);
-    }),
+    createConnection: vi.fn(
+      (opts: { host?: string; port?: number; lookup?: (...args: unknown[]) => void }) => {
+        const step = scriptQueue.shift();
+        if (!step) {
+          throw new Error(`Unexpected TCP connection to ${opts.host}:${opts.port}`);
+        }
+        const socket = new FakeSocket(opts.host ?? 'localhost', opts.port ?? 43, step);
+        if (opts.lookup && opts.host) {
+          opts.lookup(opts.host, { all: true }, (err: Error | null) => {
+            if (err) {
+              setTimeout(() => {
+                if (!socket.destroyed) socket.emit('error', err);
+              }, 0);
+            }
+          });
+        }
+        return socket;
+      },
+    ),
   };
 });
 
@@ -248,5 +280,26 @@ describe('transport/whois-tcp', () => {
       whoisTcp({ host: 'whois.example.com', query: 'example.com\r\nFLUSHALL' }),
     ).rejects.toSatisfy((err: unknown) => isWhoisError(err) && err.code === 'invalid_query');
     expect(writtenQueries).toHaveLength(0);
+  });
+
+  it('blocks non-public DNS targets when blockPrivateIps is enabled', async () => {
+    scriptQueue.push({ neverConnect: true });
+    await expect(
+      whoisTcp({
+        host: 'private-dns.example',
+        query: 'example.com',
+        blockPrivateIps: true,
+        retries: 2,
+      }),
+    ).rejects.toSatisfy((err: unknown) => isWhoisError(err) && err.code === 'invalid_query');
+
+    scriptQueue.push({ chunks: [{ data: 'Domain Name: PUBLIC.COM\r\n' }] });
+    const ok = await whoisTcp({
+      host: 'public-dns.example',
+      query: 'public.com',
+      blockPrivateIps: true,
+      retries: 0,
+    });
+    expect(ok.buffer.toString('utf8')).toContain('PUBLIC.COM');
   });
 });

@@ -76,6 +76,18 @@ describe('query/normalize', () => {
       const v6Url = normalizeQuery('http://[2001:db8::1]:8080/');
       expect(v6Url.kind).toBe('ipv6');
       expect(v6Url.value).toBe('2001:db8::1');
+
+      const v4Port = normalizeQuery('8.8.8.8:443');
+      expect(v4Port.kind).toBe('ipv4');
+      expect(v4Port.value).toBe('8.8.8.8');
+
+      const v4Path = normalizeQuery('8.8.8.8/path');
+      expect(v4Path.kind).toBe('ipv4');
+      expect(v4Path.value).toBe('8.8.8.8');
+
+      const v6Port = normalizeQuery('[2001:db8::1]:8080/path');
+      expect(v6Port.kind).toBe('ipv6');
+      expect(v6Port.value).toBe('2001:db8::1');
     });
 
     it('normalizes IDN domains and preserves unicode display form', () => {

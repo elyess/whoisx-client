@@ -106,6 +106,8 @@ export interface WhoisTcpOptions {
   readonly backoffMs?: number;
   readonly queryTerminator?: string;
   readonly bindAddress?: string;
+  /** Reject connections whose DNS resolves to loopback, private, or link-local IPs */
+  readonly blockPrivateIps?: boolean;
   readonly signal?: AbortSignal;
 }
 

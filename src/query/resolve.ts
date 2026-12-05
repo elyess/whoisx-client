@@ -65,6 +65,16 @@ function getIpv6Prefixes(): Array<{ net: ipaddr.IPv6; bits: number; rir: RirId }
   return parsedIpv6Prefixes;
 }
 
+export function isPublicUnicastIp(raw: string): boolean {
+  const host = raw.trim().replace(/^\[|\]$/g, '');
+  if (!ipaddr.isValid(host)) return false;
+  const addr = ipaddr.parse(host);
+  if (addr.kind() === 'ipv6' && (addr as ipaddr.IPv6).isIPv4MappedAddress()) {
+    return (addr as ipaddr.IPv6).toIPv4Address().range() === 'unicast';
+  }
+  return addr.range() === 'unicast';
+}
+
 export function isSafeHttpUrl(raw: string): URL | undefined {
   try {
     const parsed = new URL(raw.trim());
@@ -80,15 +90,8 @@ export function isSafeHttpUrl(raw: string): URL | undefined {
     ) {
       return undefined;
     }
-    if (ipaddr.isValid(host)) {
-      const addr = ipaddr.parse(host);
-      if (addr.kind() === 'ipv6' && (addr as ipaddr.IPv6).isIPv4MappedAddress()) {
-        if ((addr as ipaddr.IPv6).toIPv4Address().range() !== 'unicast') {
-          return undefined;
-        }
-      } else if (addr.range() !== 'unicast') {
-        return undefined;
-      }
+    if (ipaddr.isValid(host) && !isPublicUnicastIp(host)) {
+      return undefined;
     }
     return parsed;
   } catch {

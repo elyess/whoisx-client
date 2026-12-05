@@ -126,6 +126,7 @@ describe('lookup orchestrator', () => {
     expect(tcpMock.mock.calls[1]?.[0]).toMatchObject({
       host: 'whois.registrar.example',
       query: 'example.com',
+      blockPrivateIps: true,
     });
     expect(res.source).toBe('whois.registrar.example');
     expect(res.raw).toContain('Registrant Organization: Example Corp');
