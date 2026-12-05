@@ -7,7 +7,7 @@
 
 TypeScript WHOIS and RDAP client for Node.js. It handles server discovery, RDAP-first lookups with WHOIS TCP fallback, referral following, IDN conversion, and UTF-8 decoding.
 
-Part of the WhoisX project alongside [whoisx-parser](https://github.com/elyess/whoisx-parser).
+Part of the WhoisX project alongside [whoisx-parser](https://github.com/elyess/whoisx-parser) and the [whoisx](https://github.com/elyess/whoisx) umbrella package.
 
 [Documentation](https://elyess.github.io/whoisx-client/)
 
@@ -30,6 +30,12 @@ Part of the WhoisX project alongside [whoisx-parser](https://github.com/elyess/w
 
 ```bash
 npm install whoisx-client
+```
+
+Want both the client and parser together with a combined `whois()` helper? Install the umbrella package instead:
+
+```bash
+npm install whoisx
 ```
 
 ## Usage

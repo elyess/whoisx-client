@@ -1,9 +1,10 @@
 # WhoisX & `whoisx-parser`
 
-WhoisX is split into two packages so networking and parsing stay decoupled:
+WhoisX is split into two focused packages, plus an umbrella package if you want both together:
 
 | Package | Repo | Role |
 | --- | --- | --- |
+| `whoisx` | [github.com/elyess/whoisx](https://github.com/elyess/whoisx) | Umbrella package re-exporting both packages (`whoisx`, `whoisx/client`, `whoisx/parser`) plus a combined `whois()` helper. |
 | `whoisx-client` | [github.com/elyess/whoisx-client](https://github.com/elyess/whoisx-client) | Query normalization, IDN conversion, server discovery, RDAP/WHOIS transports, referrals, retries, and UTF-8 decoding. |
 | `whoisx-parser` | [github.com/elyess/whoisx-parser](https://github.com/elyess/whoisx-parser) | Parses raw UTF-8 WHOIS text and RDAP JSON into uniform domain, IP, and ASN records. |
 
