@@ -9,6 +9,16 @@
 | `0.2.x` | `>= 18.17.0` | Pure ESM | `>= 5.0` | Active |
 | `0.1.x` | `>= 18.17.0` | Pure ESM | `>= 5.0` | Superseded |
 
+## v0.2.2
+
+Security hardening, encoding and normalization fixes, and live integration tests.
+
+- Validate resolved DNS IPs on WHOIS referral hops (`blockPrivateIps`) to block DNS-based SSRF to non-unicast addresses.
+- Count C1 control characters (`0x80..0x9F`) in `decodeToUtf8()` so non-Latin UTF-8 bodies misdeclared as `iso-8859-1` recover cleanly.
+- Classify scheme-less IP+port and IP+path inputs (`8.8.8.8:443`, `8.8.8.8/path`, `[2001:db8::1]:8080/path`) as IPv4/IPv6.
+- Treat broken `3xx` HTTP responses without a `Location` header as non-retryable.
+- Add opt-in live network integration test suite (`npm run test:live`) covering real hostnames, ccTLDs, IDNs, IPs, CIDRs, and ASNs.
+
 ## v0.2.1
 
 Follow-up fixes from post-release review.

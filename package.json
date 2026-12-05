@@ -30,6 +30,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{json,md,mjs,ts}\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.{json,md,mjs,ts}\"",
     "test": "vitest run",
+    "test:live": "WHOISX_LIVE_TESTS=1 vitest run test/live.spec.ts",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "build": "tsup",
