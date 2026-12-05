@@ -93,6 +93,7 @@ function parseTarget(rawValue: string): ParsedTarget | undefined {
     PLACEHOLDER_VALUES.has(host) ||
     isIP(host) !== 0 ||
     host === 'localhost' ||
+    host.endsWith('.localhost') ||
     host.endsWith('.local') ||
     host.endsWith('.internal') ||
     !HOSTNAME_RE.test(host)

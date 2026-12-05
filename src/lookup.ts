@@ -364,7 +364,9 @@ async function runNormalizedLookup(
 
       if (step === 'rdap') {
         const rdapPhaseMs =
-          options.rdap?.timeoutMs ?? (hasFallback ? Math.max(1, Math.floor(timeoutMs * 0.5)) : timeoutMs);
+          hasFallback && options.rdap?.timeoutMs === undefined
+            ? Math.max(1, Math.floor(timeoutMs * 0.5))
+            : timeoutMs;
         const rdapAttempt = await executeRdapPhase(
           normalized,
           servers.rdapBaseUrls,
@@ -409,12 +411,10 @@ async function runNormalizedLookup(
           continue;
         }
 
-        const whoisPhaseTimeout = hasFallback
-          ? createTimeoutSignal(
-              options.whois?.responseTimeoutMs ?? Math.max(1, Math.floor(timeoutMs * 0.5)),
-              timeoutHandle.signal,
-            )
-          : undefined;
+        const whoisPhaseTimeout =
+          hasFallback && options.whois?.responseTimeoutMs === undefined
+            ? createTimeoutSignal(Math.max(1, Math.floor(timeoutMs * 0.5)), timeoutHandle.signal)
+            : undefined;
 
         try {
           return await executeWhoisPhase(

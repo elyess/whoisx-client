@@ -83,6 +83,7 @@ describe('transport/referral', () => {
     expect(parseReferral('Registrar WHOIS Server: metadata.google.internal')).toBeNull();
     expect(parseReferral('Registrar WHOIS Server: printer.local')).toBeNull();
     expect(parseReferral('Registrar WHOIS Server: localhost')).toBeNull();
+    expect(parseReferral('Registrar WHOIS Server: sub.localhost')).toBeNull();
   });
 
   it('only scans a bounded prefix of huge responses', () => {

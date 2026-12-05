@@ -309,6 +309,38 @@ describe('lookup orchestrator', () => {
     expect(res.meta.hops[1]).toMatchObject({ protocol: 'whois', status: 'ok' });
   });
 
+  it('allows RDAP retries when explicit rdap.timeoutMs is shorter than overall timeoutMs', async () => {
+    let attempts = 0;
+    const flakyFetch = vi.fn((_url: unknown, init?: RequestInit) => {
+      attempts++;
+      if (attempts === 1) {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            const reason: unknown = init.signal?.reason;
+            reject(reason instanceof Error ? reason : new DOMException('Aborted', 'AbortError'));
+          });
+        });
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ objectClassName: 'domain', ldhName: 'example.com', status: ['active'] }),
+          { status: 200, headers: { 'content-type': 'application/rdap+json' } },
+        ),
+      );
+    });
+
+    const res = await lookupDomain('example.com', {
+      transport: 'rdap',
+      offline: true,
+      timeoutMs: 1_000,
+      retries: 2,
+      rdap: { timeoutMs: 30, fetch: flakyFetch as unknown as typeof fetch },
+    });
+
+    expect(attempts).toBe(2);
+    expect(res.protocol).toBe('rdap');
+  });
+
   it('falls back to RDAP when preferRdap is false and WHOIS fails in auto mode', async () => {
     tcpMock.mockRejectedValueOnce(new WhoisError('connect_timeout', 'WHOIS down'));
     const fetchOk = vi.fn(
@@ -333,6 +365,26 @@ describe('lookup orchestrator', () => {
     expect(res.meta.hops).toHaveLength(2);
     expect(res.meta.hops[0]).toMatchObject({ protocol: 'whois', status: 'timeout' });
     expect(res.meta.hops[1]).toMatchObject({ protocol: 'rdap', status: 'ok' });
+  });
+
+  it('does not abort WHOIS phase at responseTimeoutMs when preferRdap is false', async () => {
+    tcpMock.mockImplementationOnce(async (opts) => {
+      await new Promise((r) => setTimeout(r, 45));
+      expect(opts.signal?.aborted).toBe(false);
+      return makeTcpResult(opts.host, 'Domain Name: EXAMPLE.COM\nStatus: ok\n');
+    });
+
+    const res = await lookupDomain('example.com', {
+      transport: 'auto',
+      preferRdap: false,
+      offline: true,
+      timeoutMs: 1_000,
+      retries: 2,
+      whois: { responseTimeoutMs: 20 },
+    });
+
+    expect(res.protocol).toBe('whois');
+    expect(tcpMock).toHaveBeenCalledTimes(1);
   });
 
   it('supports preferRdap: false, follow: 0, and AbortSignal cancellation', async () => {

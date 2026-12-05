@@ -10,11 +10,13 @@ import {
 } from '../data/rir.js';
 import { TLD_REGISTRY, type TldEntry } from '../data/tlds.js';
 import type { NormalizedQuery, ResolvedServers, ResolveServersOptions } from '../types.js';
+import { createTimeoutSignal } from '../util/timeout.js';
 
 const DEFAULT_WHOIS_PORT = 43;
 const FALLBACK_WHOIS_HOST = 'whois.iana.org';
 const FALLBACK_RDAP_URL = 'https://rdap.org/';
 const DEFAULT_BOOTSTRAP_TTL_MS = 3_600_000; // 1 hour
+const BOOTSTRAP_FETCH_TIMEOUT_MS = 10_000;
 
 const IANA_BOOTSTRAP_URLS = {
   dns: 'https://data.iana.org/rdap/dns.json',
@@ -67,11 +69,12 @@ export function isSafeHttpUrl(raw: string): URL | undefined {
   try {
     const parsed = new URL(raw.trim());
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return undefined;
-    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
     // Reject loopback, link-local, private, and internal targets (SSRF protection)
     if (
       !host ||
       host === 'localhost' ||
+      host.endsWith('.localhost') ||
       host.endsWith('.local') ||
       host.endsWith('.internal')
     ) {
@@ -309,9 +312,11 @@ async function fetchIanaBootstrap(
   let pending = inFlightBootstraps.get(kind);
   if (!pending) {
     pending = (async () => {
+      const fetchTimeout = createTimeoutSignal(BOOTSTRAP_FETCH_TIMEOUT_MS);
       try {
         const response = await fetchImpl(IANA_BOOTSTRAP_URLS[kind], {
           headers: { Accept: 'application/json' },
+          signal: fetchTimeout.signal,
         });
         if (!response.ok) return undefined;
         const doc = (await response.json()) as RdapBootstrapDocument;
@@ -324,6 +329,7 @@ async function fetchIanaBootstrap(
       } catch {
         return undefined;
       } finally {
+        fetchTimeout.clear();
         inFlightBootstraps.delete(kind);
       }
     })();

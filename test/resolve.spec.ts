@@ -77,6 +77,9 @@ describe('query/resolve', () => {
               ['customtld'],
               [
                 'http://localhost:8080/',
+                'http://localhost./',
+                'http://sub.localhost/',
+                'http://metadata.google.internal./',
                 'http://[::1]:8080/',
                 'http://169.254.169.254/latest/meta-data/',
                 'http://127.0.0.2/',
@@ -177,6 +180,46 @@ describe('query/resolve', () => {
     for (const res of results) {
       expect(res.source).toBe('bootstrap');
       expect(res.rdapBaseUrls).toEqual(['https://rdap.dedupe.example/']);
+    }
+  });
+
+  it('recovers when an in-flight bootstrap fetch hangs instead of wedging permanently', async () => {
+    vi.useFakeTimers();
+    try {
+      const hungFetch = vi.fn(
+        (_url: unknown, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              const reason: unknown = init.signal?.reason;
+              reject(reason instanceof Error ? reason : new DOMException('Aborted', 'AbortError'));
+            });
+          }),
+      );
+
+      const query = normalizeQuery('site.hungtld');
+      const firstPromise = resolveServersAsync(query, {
+        fetch: hungFetch as unknown as typeof fetch,
+      });
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      const firstRes = await firstPromise;
+      expect(firstRes.source).toBe('fallback');
+
+      // Subsequent call must start a fresh fetch rather than sticking to the old hung promise
+      const healthyFetch = vi.fn(async () => {
+        return new Response(
+          JSON.stringify({ services: [[['hungtld'], ['https://rdap.recovered.example/']]] }),
+          { status: 200 },
+        );
+      });
+      const recovered = await resolveServersAsync(query, {
+        fetch: healthyFetch as unknown as typeof fetch,
+      });
+      expect(healthyFetch).toHaveBeenCalledTimes(1);
+      expect(recovered.source).toBe('bootstrap');
+      expect(recovered.rdapBaseUrls).toEqual(['https://rdap.recovered.example/']);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

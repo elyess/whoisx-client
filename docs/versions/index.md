@@ -9,6 +9,15 @@
 | `0.2.x` | `>= 18.17.0` | Pure ESM | `>= 5.0` | Active |
 | `0.1.x` | `>= 18.17.0` | Pure ESM | `>= 5.0` | Superseded |
 
+## v0.2.1
+
+Follow-up fixes from post-release review.
+
+- Add a 10s timeout to shared in-flight IANA bootstrap fetches so stalled connections cannot wedge future lookups.
+- Strip `Authorization`, `Proxy-Authorization`, and `Cookie` headers on cross-origin RDAP redirects.
+- Allow RDAP and WHOIS retries when explicit `rdap.timeoutMs` or `whois.responseTimeoutMs` is shorter than `timeoutMs`.
+- Reject trailing-dot (`localhost.`, `*.internal.`) and `*.localhost` SSRF targets in `isSafeHttpUrl()` and `parseReferral()`.
+
 ## v0.2.0
 
 Security hardening, fallback fixes, and cleanup.

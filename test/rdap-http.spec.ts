@@ -226,8 +226,10 @@ describe('transport/rdap-http & rdap-format', () => {
     expect(() => parseRdapJson(Buffer.from('[1,2,3]'), { server: 'https://rdap.example/' })).toThrow();
   });
 
-  it('follows safe RDAP redirects and refuses unsafe private/loopback redirects', async () => {
-    const safeRedirectFetch = vi.fn(async (url: string) => {
+  it('follows safe RDAP redirects, strips cross-origin credentials, and refuses unsafe redirects', async () => {
+    const seenHeaders: Array<Record<string, string>> = [];
+    const safeRedirectFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      seenHeaders.push({ ...(init?.headers as Record<string, string>) });
       if (url === 'https://rdap.example/domain/example.com') {
         return new Response(null, {
           status: 302,
@@ -242,11 +244,20 @@ describe('transport/rdap-http & rdap-format', () => {
 
     const ok = await rdapHttp('example.com', {
       baseUrl: 'https://rdap.example/',
+      headers: {
+        Authorization: 'Bearer secret-token',
+        Cookie: 'session=abc',
+        'X-Custom': 'keep',
+      },
       retries: 0,
       fetch: safeRedirectFetch as unknown as typeof fetch,
     });
     expect(ok.url).toBe('https://rdap.authoritative.example/domain/example.com');
     expect(safeRedirectFetch).toHaveBeenCalledTimes(2);
+    expect(seenHeaders[0]?.['Authorization']).toBe('Bearer secret-token');
+    expect(seenHeaders[1]?.['Authorization']).toBeUndefined();
+    expect(seenHeaders[1]?.['Cookie']).toBeUndefined();
+    expect(seenHeaders[1]?.['X-Custom']).toBe('keep');
 
     const unsafeRedirectFetch = vi.fn(async () => {
       return new Response(null, {

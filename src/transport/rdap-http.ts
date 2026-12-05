@@ -156,12 +156,13 @@ export async function rdapHttp(
 
       try {
         let currentUrl = url;
+        let requestHeaders: Record<string, string> = { ...headers };
         let response: Response | undefined;
 
         for (let redirects = 0; ; redirects++) {
           response = await fetchImpl(currentUrl, {
             method: 'GET',
-            headers,
+            headers: requestHeaders,
             redirect: 'manual',
             signal: timeoutHandle.signal,
           });
@@ -190,12 +191,30 @@ export async function rdapHttp(
               );
             }
 
-            if (!isSafeHttpUrl(nextUrl)) {
+            const safeNext = isSafeHttpUrl(nextUrl);
+            if (!safeNext) {
               throw new WhoisError(
                 'rdap_unavailable',
                 `Refused unsafe RDAP redirect target: ${nextUrl}`,
                 { server: nextUrl, attempt, statusCode: response.status },
               );
+            }
+
+            // Strip credential headers when crossing origins (matches Fetch redirect: 'follow')
+            if (safeNext.origin !== new URL(currentUrl).origin) {
+              const filtered: Record<string, string> = {};
+              for (const [k, v] of Object.entries(requestHeaders)) {
+                const lower = k.toLowerCase();
+                if (
+                  lower === 'authorization' ||
+                  lower === 'proxy-authorization' ||
+                  lower === 'cookie'
+                ) {
+                  continue;
+                }
+                filtered[k] = v;
+              }
+              requestHeaders = filtered;
             }
 
             currentUrl = nextUrl;
